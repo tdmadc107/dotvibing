@@ -1,42 +1,79 @@
 # dotvibing
 
-**Structured Vibe Coding** — an npm CLI and Claude Code plugin for scaffolding a clean `.claude/` workspace, 5 core context files, and 6 standalone 1-layer AI workflow skills.
+**Structured Vibe Coding** — an npm CLI (zero dependencies, Node >=18) and Claude Code plugin that scaffolds a clean `.claude/` workspace, 5 core context files, and 6 standalone 1-layer AI workflow skills.
 
-## Quick Start
+## Prerequisites
 
-### Option A: npm CLI (works in any repo, zero runtime dependencies)
+- **Node.js >= 18.0.0** (for the npm CLI)
+- **Git** (for diff, branch, and workflow commands)
+- **Claude Code** (for running `/dotvibing:*` or `/dot*` skills)
+- *(Optional)* **GitHub CLI (`gh`)** or **GitLab CLI (`glab`)** for PR/MR reviews
+
+## Installation
+
+Choose **Option A** (npm CLI only), **Option B** (Claude Code Plugin), or the **Recommended Combo** (Plugin + `standard` scaffold so skills stay auto-updated without duplicating local skill files).
+
+### Option A: Install via npm CLI (Fastest, Works in Any Repo)
+
+Run directly with `npx` (no global install needed):
 
 ```bash
+# Interactive preset picker
 npx dotvibing init
-```
 
-Available presets and flags:
-
-```bash
+# Or pick a preset directly:
 npx dotvibing init --preset minimal      # 5 core docs + settings.json
 npx dotvibing init --preset standard     # + rules/, plans/, adr/, learnings/
-npx dotvibing init --preset full         # + .claude/skills/dot* (all 6 local skills)
-npx dotvibing init --with-skills         # Add local skills to any preset
-npx dotvibing init --force               # Overwrite existing files
-npx dotvibing doctor                     # Validate .claude/ structure & config
+npx dotvibing init --preset full         # + 6 local skills (/dotinit, /dotplan, /dotbuild, /dotreview, /dotsync, /dotfix)
 ```
 
-### Option B: Claude Code Plugin (Marketplace)
+Or install globally:
 
-Inside Claude Code:
+```bash
+npm install -g dotvibing
+dotvibing init --preset full
+dotvibing doctor
+```
+
+Useful CLI flags:
+
+| Flag / Command | Behavior |
+| :--- | :--- |
+| `dotvibing init --preset minimal\|standard\|full` | Scaffold `.claude/` using the chosen preset |
+| `dotvibing init --with-skills` | Include the 6 local `dot*` skills with any preset |
+| `dotvibing init --force` | Overwrite existing files in `.claude/` (safe skip by default) |
+| `dotvibing init -y` | Non-interactive mode (defaults to `standard`) |
+| `dotvibing init --cwd <path>` | Run against a specific target directory |
+| `dotvibing doctor` | Validate `.claude/` files, JSON settings, `.gitignore`, and skill frontmatter |
+
+### Option B: Install as a Claude Code Plugin (GitHub Marketplace)
+
+Inside a Claude Code session:
 
 ```text
 /plugin marketplace add tdmadc107/dotvibing
 /plugin install dotvibing@dotvibing-marketplace
 ```
 
-> Tip: If you install the Claude Plugin, run `npx dotvibing init --preset standard` in your project so you get the `.claude/` docs without duplicating skills locally.
+Or in one command from your terminal (Claude Code v2.1.292+):
+
+```bash
+claude plugin install dotvibing --marketplace tdmadc107/dotvibing
+```
+
+To keep the plugin updated automatically, open `/plugin` → **Marketplaces** → select `dotvibing-marketplace` → enable **Auto-update** (or run `claude plugin update` manually).
+
+### Recommended Combo Setup
+
+1. Install the Claude Code Plugin (Option B) once globally for auto-updating `/dotvibing:*` skills.
+2. In each new project, run `npx dotvibing init --preset standard` to generate the `.claude/` docs and workspace folders without duplicating skills locally.
+3. Run `/dotvibing:init` (or `/dotinit` if using `--preset full`) to auto-populate the 5 core context files from your codebase.
 
 ## Generated `.claude/` Structure
 
 - **5 Core Files:** `CLAUDE.md`, `CONTEXT.md`, `ARCHITECTURE.md`, `DESIGN.md`, `DOCS.md`
 - **Config & Local Ephemeral Files:** `settings.json`, plus `settings.local.json` and `.claude/reviews/` (auto-added to `.gitignore`)
-- **Rules & Workspace:** `rules/`, `plans/`, `adr/`, `learnings/gotchas.md`
+- **Rules & Workspace:** `rules/`, `plans/_template.md`, `adr/000-template.md`, `learnings/gotchas.md`
 - **Local Skills (`full` / `--with-skills`):** `.claude/skills/dot{init,plan,build,review,sync,fix}/SKILL.md`
 
 ## 6 Standalone Skills (Single-Layer, Token-Efficient)
@@ -56,19 +93,40 @@ Inside Claude Code:
 2. Run `/dotbuild review` — fixes `[OPEN]` Critical/Major items and marks them `[FIXED_BY_BUILD]`.
 3. Run `/dotreview` again (Round 2+) — re-verifies `[FIXED_BY_BUILD]` items to `[VERIFIED]`, checks regressions, and never re-opens `[VERIFIED]` or `[WONTFIX]` items.
 
-## Development & Publishing
+## Automated npm Release Setup (GitHub Actions)
+
+This repository includes `.github/workflows/publish-npm.yml` to automatically detect a new version on `main`, run `npm test`, publish `packages/cli` to npm via OIDC, and create git tag `vX.Y.Z`.
+
+### One-Time Setup (Trusted Publisher / OIDC — No `NPM_TOKEN` Needed)
+
+1. Open `https://www.npmjs.com/package/dotvibing/access` → **Trusted Publisher** → select **GitHub Actions**.
+2. Fill in:
+   - **Organization or user:** `tdmadc107`
+   - **Repository:** `dotvibing`
+   - **Workflow filename:** `publish-npm.yml`
+   - **Environment name:** *(leave blank)*
+   - **Allowed actions:** check **Allow npm publish**
+3. Click **Set up connection** (and optionally set **Publishing access** to *Require two-factor authentication and disallow tokens* for maximum security).
+
+### Releasing a New Version
+
+1. Bump the version in lockstep across root `package.json`, `packages/cli/package.json`, and `packages/claude-plugin/.claude-plugin/plugin.json`:
+   ```bash
+   npm run version:bump -- 0.1.1
+   ```
+2. Commit and push (or merge) to `main` — GitHub Actions automatically verifies version parity, runs `npm test`, publishes to npm via OIDC, and creates tag `v0.1.1`:
+   ```bash
+   git add package.json packages/cli/package.json packages/claude-plugin/.claude-plugin/plugin.json
+   git commit -m "chore(release): v0.1.1"
+   git push origin main
+   ```
+
+## Local Development
 
 ```bash
-npm run sync            # Sync templates/ & skills/ into packages/cli/assets/
-npm test                # Verify sync, CLI presets, doctor, and plugin manifests
-npm run validate:plugin # Run Claude Code's strict plugin validator
-```
-
-To publish the npm package:
-
-```bash
-npm view dotvibing      # Confirm package name availability first
-cd packages/cli && npm publish
+npm run sync            # Sync templates/, README.md, and dot* skills into packages/cli/assets/
+npm test                # Run full positive + negative verification suite
+claude plugin validate ./packages/claude-plugin
 ```
 
 ## License
