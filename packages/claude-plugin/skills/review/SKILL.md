@@ -2,7 +2,6 @@
 name: review
 description: Run an isolated code review of local diff, branch range, or GitHub PR / GitLab MR using Clean Code Ch. 17 heuristics and a multi-round Review Ledger in .claude/reviews/latest.md.
 argument-hint: "[PR/MR number, URL, branch range, or empty for local diff]"
-context: fork
 disallowed-tools: Edit, NotebookEdit
 ---
 
