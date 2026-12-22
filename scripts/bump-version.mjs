@@ -27,8 +27,7 @@ for (const rel of targets) {
   console.log(`[version:bump] ${rel}: ${prev} -> ${nextVersion}`);
 }
 
-console.log(`\nNext steps to trigger auto-publish:`);
+console.log(`\nNext steps (pushing to main will auto-test, publish to npm via OIDC, and create tag v${nextVersion}):`);
 console.log(`  git add package.json packages/cli/package.json packages/claude-plugin/.claude-plugin/plugin.json`);
 console.log(`  git commit -m "chore(release): v${nextVersion}"`);
-console.log(`  git tag v${nextVersion}`);
-console.log(`  git push && git push origin v${nextVersion}`);
+console.log(`  git push origin main`);

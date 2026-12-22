@@ -95,7 +95,7 @@ To keep the plugin updated automatically, open `/plugin` → **Marketplaces** �
 
 ## Automated npm Release Setup (GitHub Actions)
 
-This repository includes `.github/workflows/publish-npm.yml` to automatically test and publish `packages/cli` to npm whenever a semver tag (`v*.*.*`) is pushed.
+This repository includes `.github/workflows/publish-npm.yml` to automatically detect a new version on `main`, run `npm test`, publish `packages/cli` to npm via OIDC, and create git tag `vX.Y.Z`.
 
 ### One-Time Setup (Trusted Publisher / OIDC — No `NPM_TOKEN` Needed)
 
@@ -114,12 +114,11 @@ This repository includes `.github/workflows/publish-npm.yml` to automatically te
    ```bash
    npm run version:bump -- 0.1.1
    ```
-2. Commit, tag, and push (this automatically triggers the GitHub Actions workflow to verify version parity, run `npm test`, and execute `npm publish --provenance --access public`):
+2. Commit and push (or merge) to `main` — GitHub Actions automatically verifies version parity, runs `npm test`, publishes to npm via OIDC, and creates tag `v0.1.1`:
    ```bash
    git add package.json packages/cli/package.json packages/claude-plugin/.claude-plugin/plugin.json
    git commit -m "chore(release): v0.1.1"
-   git tag v0.1.1
-   git push && git push origin v0.1.1
+   git push origin main
    ```
 
 ## Local Development

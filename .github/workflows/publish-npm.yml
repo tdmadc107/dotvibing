@@ -2,21 +2,26 @@ name: Publish to npm
 
 on:
   push:
-    tags:
-      - "v*.*.*"
+    branches:
+      - main
+    paths:
+      - "packages/cli/package.json"
+      - "packages/claude-plugin/.claude-plugin/plugin.json"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
   publish:
-    name: Test & Publish dotvibing CLI (OIDC)
+    name: Detect New Version, Test, Publish (OIDC) & Tag
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js (Node 24 + npm >= 11.5.1 required for OIDC)
         uses: actions/setup-node@v6
@@ -25,28 +30,48 @@ jobs:
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
 
-      - name: Verify version parity across manifests
+      - name: Check version parity and npm registry status
+        id: check
+        shell: bash
         run: |
-          node -e '
-            const fs = require("node:fs");
-            const cliPkg = JSON.parse(fs.readFileSync("packages/cli/package.json", "utf8"));
-            const pluginPkg = JSON.parse(fs.readFileSync("packages/claude-plugin/.claude-plugin/plugin.json", "utf8"));
-            if (cliPkg.version !== pluginPkg.version) {
-              throw new Error(`Version mismatch: cli=${cliPkg.version} vs plugin=${pluginPkg.version}`);
-            }
-            const refName = process.env.GITHUB_REF_NAME || "";
-            if (refName.startsWith("v")) {
-              const tagVer = refName.slice(1);
-              if (tagVer !== cliPkg.version) {
-                throw new Error(`Tag ${refName} does not match package.json version ${cliPkg.version}`);
-              }
-            }
-            console.log(`Version verified: ${cliPkg.version}`);
-          '
+          CLI_VER=$(node -p 'require("./packages/cli/package.json").version')
+          PLUGIN_VER=$(node -p 'require("./packages/claude-plugin/.claude-plugin/plugin.json").version')
+          if [ "$CLI_VER" != "$PLUGIN_VER" ]; then
+            echo "::error::Version mismatch: packages/cli/package.json ($CLI_VER) != plugin.json ($PLUGIN_VER)"
+            exit 1
+          fi
+
+          PKG_NAME=$(node -p 'require("./packages/cli/package.json").name')
+          PUBLISHED_VER=$(npm view "${PKG_NAME}@${CLI_VER}" version 2>/dev/null || true)
+          if [ "$PUBLISHED_VER" = "$CLI_VER" ]; then
+            echo "Version $CLI_VER is already published on npm. Skipping publish."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "New version detected: $CLI_VER (not yet on npm)."
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            echo "version=$CLI_VER" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Run sync & full verification suite
+        if: steps.check.outputs.should_publish == 'true'
         run: npm test
 
       - name: Publish packages/cli via npm Trusted Publishing (OIDC)
+        if: steps.check.outputs.should_publish == 'true'
         working-directory: packages/cli
         run: npm publish --provenance --access public
+
+      - name: Create and push git tag vX.Y.Z
+        if: steps.check.outputs.should_publish == 'true'
+        shell: bash
+        run: |
+          TAG="v${{ steps.check.outputs.version }}"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists, skipping."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Release $TAG"
+            git push origin "$TAG"
+            echo "Created and pushed tag $TAG."
+          fi
