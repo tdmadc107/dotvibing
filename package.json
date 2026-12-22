@@ -1,0 +1,19 @@
+{
+  "name": "dotvibing-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Structured Vibe Coding — npm CLI and Claude Code plugin monorepo",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "sync": "node scripts/sync-assets.mjs",
+    "build": "npm run sync",
+    "test": "node scripts/verify-repo.mjs",
+    "validate:plugin": "claude plugin validate ./packages/claude-plugin --strict"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

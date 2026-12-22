@@ -1,0 +1,42 @@
+{
+  "name": "dotvibing",
+  "version": "0.1.0",
+  "description": "Structured Vibe Coding — scaffold .claude/ context files, rules, and dot* AI workflow skills",
+  "type": "module",
+  "bin": {
+    "dotvibing": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "sync": "node ../../scripts/sync-assets.mjs",
+    "prepack": "node ../../scripts/sync-assets.mjs"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "vibe-coding",
+    "ai-workflow",
+    "context-engineering",
+    "cli",
+    "scaffold"
+  ],
+  "author": "tdmadc107",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tdmadc107/dotvibing.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/tdmadc107/dotvibing#readme",
+  "bugs": {
+    "url": "https://github.com/tdmadc107/dotvibing/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+packages/cli/assets/
+.claude/settings.local.json
+.claude/reviews/
+.DS_Store
+*.log
+npm-debug.log*
