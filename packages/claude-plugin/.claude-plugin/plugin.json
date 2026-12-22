@@ -1,0 +1,15 @@
+{
+  "name": "dotvibing",
+  "version": "0.1.0",
+  "description": "Structured Vibe Coding — 6 standalone 1-layer skills (init, plan, build, review, sync, fix) for .claude/ project workspaces.",
+  "author": {
+    "name": "tdmadc107"
+  },
+  "keywords": [
+    "vibe-coding",
+    "workflow",
+    "context",
+    "architecture",
+    "claude-code"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "dotvibing-marketplace",
+  "owner": {
+    "name": "tdmadc107"
+  },
+  "plugins": [
+    {
+      "name": "dotvibing",
+      "source": "./packages/claude-plugin",
+      "description": "Structured Vibe Coding — 6 standalone 1-layer skills (init, plan, build, review, sync, fix) for .claude/ project workspaces."
+    }
+  ]
+}

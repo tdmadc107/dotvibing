@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "..");
+
+// 1. Validate plugin & marketplace JSON manifests
+const pluginManifestPath = path.join(rootDir, "packages/claude-plugin/.claude-plugin/plugin.json");
+const marketplaceManifestPath = path.join(rootDir, ".claude-plugin/marketplace.json");
+const hooksPath = path.join(rootDir, "packages/claude-plugin/hooks/hooks.json");
+
+const pluginJson = JSON.parse(fs.readFileSync(pluginManifestPath, "utf8"));
+const marketplaceJson = JSON.parse(fs.readFileSync(marketplaceManifestPath, "utf8"));
+const hooksJson = JSON.parse(fs.readFileSync(hooksPath, "utf8"));
+
+assert.equal(pluginJson.name, "dotvibing");
+assert.ok(!fs.existsSync(path.join(rootDir, "packages/claude-plugin/bin")), "Plugin must not have top-level bin/");
+assert.equal(marketplaceJson.plugins[0].name, "dotvibing");
+assert.equal(marketplaceJson.plugins[0].source, "./packages/claude-plugin");
+assert.ok(typeof hooksJson.hooks === "object" && hooksJson.hooks !== null, "hooks.json must wrap top-level hooks key");
+
+// 2. Run sync-assets.mjs
+execFileSync("node", [path.join(rootDir, "scripts/sync-assets.mjs")], { stdio: "inherit" });
+
+// 3. Test CLI init (full preset) & doctor in a temporary directory
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "dotvibing-test-"));
+const cliEntry = path.join(rootDir, "packages/cli/src/index.js");
+
+try {
+  execFileSync("node", [cliEntry, "init", "--preset", "full", "--cwd", tmpDir], { stdio: "inherit" });
+
+  // Verify 5 core docs + settings.json + .gitignore + 6 dot* skills
+  for (const coreFile of ["CLAUDE.md", "CONTEXT.md", "ARCHITECTURE.md", "DESIGN.md", "DOCS.md", "settings.json"]) {
+    assert.ok(fs.existsSync(path.join(tmpDir, ".claude", coreFile)), `Missing .claude/${coreFile}`);
+  }
+  for (const skill of ["dotinit", "dotplan", "dotbuild", "dotreview", "dotsync", "dotfix"]) {
+    const skillFile = path.join(tmpDir, ".claude/skills", skill, "SKILL.md");
+    assert.ok(fs.existsSync(skillFile), `Missing local skill ${skill}`);
+    const content = fs.readFileSync(skillFile, "utf8");
+    assert.match(content, new RegExp(`^---\\r?\\nname:\\s*${skill}\\b`, "m"), `Frontmatter name mismatch for ${skill}`);
+  }
+  const gitignore = fs.readFileSync(path.join(tmpDir, ".gitignore"), "utf8");
+  assert.ok(gitignore.includes(".claude/settings.local.json"), ".gitignore missing settings.local.json");
+  assert.ok(gitignore.includes(".claude/reviews/"), ".gitignore missing .claude/reviews/");
+
+  // Run doctor and assert exit 0
+  execFileSync("node", [cliEntry, "doctor", "--cwd", tmpDir], { stdio: "inherit" });
+
+  // Verify review skill includes PR/MR support, Clean Code heuristics, and fork/read-only guardrails
+  const reviewSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotreview/SKILL.md"), "utf8");
+  assert.match(reviewSkill, /context:\s*fork/, "review skill missing context: fork");
+  assert.match(reviewSkill, /gh pr diff/, "review skill missing GitHub PR support");
+  assert.match(reviewSkill, /glab mr diff/, "review skill missing GitLab MR support");
+  assert.match(reviewSkill, /Redundant & Dead Code/, "review skill missing Clean Code dead/redundant code checks");
+  assert.match(reviewSkill, /Feature Envy/, "review skill missing Clean Code coupling checks");
+
+  // Verify plan skill includes 5-point Quality Gate & Behavior-Scoped Verifiability Gate
+  const planSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotplan/SKILL.md"), "utf8");
+  assert.match(planSkill, /5-Point Plan Quality Gate/, "plan skill missing 5-Point Plan Quality Gate");
+  assert.match(planSkill, /Verifiability Gate/, "plan skill missing Verifiability Gate");
+  assert.match(planSkill, /Status: Blocked/, "plan skill missing Blocked status enforcement");
+
+  // Verify review ledger 4-state machine
+  assert.match(reviewSkill, /disallowed-tools:\s*Edit, NotebookEdit/, "review skill should allow writing ledger while blocking Edit");
+  assert.match(reviewSkill, /\.claude\/reviews\/latest\.md/, "review skill missing latest.md ledger path");
+  assert.match(reviewSkill, /FIXED_BY_BUILD/, "review skill missing FIXED_BY_BUILD state");
+  assert.match(reviewSkill, /WONTFIX/, "review skill missing WONTFIX anti-nitpick rule");
+
+  // Verify build skill supports Mode A (review ledger/PR comments) + Mode B (plan, cleanup, anti-theater)
+  const buildSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotbuild/SKILL.md"), "utf8");
+  assert.match(buildSkill, /Status: Blocked/, "build skill missing Blocked plan check");
+  assert.match(buildSkill, /Targeted Behavioral Proof/, "build skill missing targeted verification rule");
+  assert.match(buildSkill, /FIXED_BY_BUILD/, "build skill missing FIXED_BY_BUILD handoff");
+  assert.match(buildSkill, /\/dotplan/, "sync-assets should rewrite /dotvibing:plan -> /dotplan in dotbuild");
+  assert.match(buildSkill, /debug logs/, "build skill missing pre-finish cleanup check");
+
+  // Verify idempotency (second init skips existing files)
+  const secondRun = execFileSync("node", [cliEntry, "init", "--preset", "full", "--cwd", tmpDir], {
+    encoding: "utf8",
+  });
+  assert.match(secondRun, /Created:\s+0/, "Second init should not recreate existing files");
+
+  // Verify --force overwrites existing files
+  const forceRun = execFileSync("node", [cliEntry, "init", "--preset", "minimal", "--force", "--cwd", tmpDir], {
+    encoding: "utf8",
+  });
+  assert.match(forceRun, /Overwritten:\s+6/, "Force init on minimal preset should overwrite 6 core files");
+
+  // Verify minimal preset (no rules/, no skills/)
+  const minDir = fs.mkdtempSync(path.join(os.tmpdir(), "dotvibing-min-"));
+  try {
+    execFileSync("node", [cliEntry, "init", "--preset", "minimal", "--cwd", minDir], { stdio: "pipe" });
+    assert.ok(fs.existsSync(path.join(minDir, ".claude/DOCS.md")));
+    assert.ok(!fs.existsSync(path.join(minDir, ".claude/rules")));
+    assert.ok(!fs.existsSync(path.join(minDir, ".claude/skills")));
+    execFileSync("node", [cliEntry, "doctor", "--cwd", minDir], { stdio: "pipe" });
+  } finally {
+    fs.rmSync(minDir, { recursive: true, force: true });
+  }
+
+  // Verify standard preset (has rules/ & workspace, no skills/)
+  const stdDir = fs.mkdtempSync(path.join(os.tmpdir(), "dotvibing-std-"));
+  try {
+    execFileSync("node", [cliEntry, "init", "--preset", "standard", "--cwd", stdDir], { stdio: "pipe" });
+    assert.ok(fs.existsSync(path.join(stdDir, ".claude/rules/coding-style.md")));
+    assert.ok(fs.existsSync(path.join(stdDir, ".claude/plans/_template.md")));
+    assert.ok(fs.existsSync(path.join(stdDir, ".claude/learnings/gotchas.md")));
+    assert.ok(!fs.existsSync(path.join(stdDir, ".claude/skills")));
+    execFileSync("node", [cliEntry, "doctor", "--cwd", stdDir], { stdio: "pipe" });
+  } finally {
+    fs.rmSync(stdDir, { recursive: true, force: true });
+  }
+
+  // Verify --preset minimal --with-skills combination
+  const minSkillsDir = fs.mkdtempSync(path.join(os.tmpdir(), "dotvibing-minskills-"));
+  try {
+    execFileSync("node", [cliEntry, "init", "--preset", "minimal", "--with-skills", "--cwd", minSkillsDir], { stdio: "pipe" });
+    assert.ok(fs.existsSync(path.join(minSkillsDir, ".claude/DOCS.md")));
+    assert.ok(fs.existsSync(path.join(minSkillsDir, ".claude/skills/dotreview/SKILL.md")));
+    assert.ok(!fs.existsSync(path.join(minSkillsDir, ".claude/rules")));
+    execFileSync("node", [cliEntry, "doctor", "--cwd", minSkillsDir], { stdio: "pipe" });
+  } finally {
+    fs.rmSync(minSkillsDir, { recursive: true, force: true });
+  }
+
+  // Negative tests: missing/empty flag values
+  for (const badArgs of [
+    ["init", "--preset"],
+    ["init", "--preset="],
+    ["init", "--cwd"],
+    ["init", "--cwd="],
+    ["init", "--preset", "invalid-preset"],
+  ]) {
+    const res = spawnSync("node", [cliEntry, ...badArgs], { encoding: "utf8" });
+    assert.notEqual(res.status, 0, `Expected failure for args: ${badArgs.join(" ")}`);
+  }
+
+  // Negative tests: doctor detects missing .claude/, invalid JSON, missing frontmatter, and long CLAUDE.md
+  const brokenDir = fs.mkdtempSync(path.join(os.tmpdir(), "dotvibing-broken-"));
+  try {
+    const rMissing = spawnSync("node", [cliEntry, "doctor", "--cwd", brokenDir], { encoding: "utf8" });
+    assert.equal(rMissing.status, 1, "doctor should fail when .claude/ is missing");
+
+    execFileSync("node", [cliEntry, "init", "--preset", "full", "--cwd", brokenDir], { stdio: "pipe" });
+    fs.writeFileSync(path.join(brokenDir, ".claude/settings.json"), "{ invalid json", "utf8");
+    fs.writeFileSync(path.join(brokenDir, ".claude/skills/dotinit/SKILL.md"), "# Missing frontmatter\n", "utf8");
+    fs.writeFileSync(path.join(brokenDir, ".claude/CLAUDE.md"), Array(160).fill("line").join("\n"), "utf8");
+
+    const rBroken = spawnSync("node", [cliEntry, "doctor", "--cwd", brokenDir], { encoding: "utf8" });
+    assert.equal(rBroken.status, 1, "doctor should fail on invalid JSON and missing skill frontmatter");
+    assert.match(rBroken.stdout, /invalid JSON/);
+    assert.match(rBroken.stdout, /missing YAML frontmatter/);
+    assert.match(rBroken.stdout, /\[WARN\].*160 lines/);
+  } finally {
+    fs.rmSync(brokenDir, { recursive: true, force: true });
+  }
+
+  // Verify packages/cli/README.md is in sync with root README.md
+  assert.equal(
+    fs.readFileSync(path.join(rootDir, "README.md"), "utf8"),
+    fs.readFileSync(path.join(rootDir, "packages/cli/README.md"), "utf8"),
+    "packages/cli/README.md drifted from root README.md"
+  );
+
+  console.log("\n[verify] All positive + negative tests (manifests, sync, presets, --with-skills, flag errors, doctor failures, README sync) PASSED.");
+} finally {
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+}
