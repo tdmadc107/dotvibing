@@ -1,6 +1,6 @@
 {
   "name": "dotvibing",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Structured Vibe Coding — scaffold .claude/ context files, rules, and dot* AI workflow skills",
   "type": "module",
   "bin": {
