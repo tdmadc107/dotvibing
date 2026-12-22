@@ -1,10 +1,15 @@
 {
   "name": "dotvibing",
-  "version": "0.1.1",
+  "displayName": "dotvibing",
+  "version": "0.1.0",
   "description": "Structured Vibe Coding — 6 standalone 1-layer skills (init, plan, build, review, sync, fix) for .claude/ project workspaces.",
   "author": {
     "name": "tdmadc107"
   },
+  "homepage": "https://github.com/tdmadc107/dotvibing#readme",
+  "repository": "https://github.com/tdmadc107/dotvibing",
+  "documentationUrl": "https://github.com/tdmadc107/dotvibing#readme",
+  "supportUrl": "https://github.com/tdmadc107/dotvibing/issues",
   "keywords": [
     "vibe-coding",
     "workflow",
