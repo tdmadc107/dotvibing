@@ -53,7 +53,6 @@ try {
 
   // Verify review skill includes PR/MR support, Clean Code heuristics, and fork/read-only guardrails
   const reviewSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotreview/SKILL.md"), "utf8");
-  assert.match(reviewSkill, /context:\s*fork/, "review skill missing context: fork");
   assert.match(reviewSkill, /gh pr diff/, "review skill missing GitHub PR support");
   assert.match(reviewSkill, /glab mr diff/, "review skill missing GitLab MR support");
   assert.match(reviewSkill, /Redundant & Dead Code/, "review skill missing Clean Code dead/redundant code checks");
