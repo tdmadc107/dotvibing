@@ -1,0 +1,52 @@
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Test & Publish dotvibing CLI (OIDC)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js (Node 24 + npm >= 11.5.1 required for OIDC)
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - name: Verify version parity across manifests
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const cliPkg = JSON.parse(fs.readFileSync("packages/cli/package.json", "utf8"));
+            const pluginPkg = JSON.parse(fs.readFileSync("packages/claude-plugin/.claude-plugin/plugin.json", "utf8"));
+            if (cliPkg.version !== pluginPkg.version) {
+              throw new Error(`Version mismatch: cli=${cliPkg.version} vs plugin=${pluginPkg.version}`);
+            }
+            const refName = process.env.GITHUB_REF_NAME || "";
+            if (refName.startsWith("v")) {
+              const tagVer = refName.slice(1);
+              if (tagVer !== cliPkg.version) {
+                throw new Error(`Tag ${refName} does not match package.json version ${cliPkg.version}`);
+              }
+            }
+            console.log(`Version verified: ${cliPkg.version}`);
+          '
+
+      - name: Run sync & full verification suite
+        run: npm test
+
+      - name: Publish packages/cli via npm Trusted Publishing (OIDC)
+        working-directory: packages/cli
+        run: npm publish --provenance --access public
