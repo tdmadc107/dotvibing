@@ -83,7 +83,7 @@ To keep the plugin updated automatically, open `/plugin` â†’ **Marketplaces** â†
 | Scan repo & fill core docs | `/dotvibing:init` | `/dotinit` | Single-layer repo scan |
 | Write structured plan | `/dotvibing:plan` | `/dotplan` | Locks source edits + 5-Point Plan Quality Gate (Behavior-Scoped Verifiability Gate) |
 | Implement plan or fix review | `/dotvibing:build` | `/dotbuild` | Mode A: `dotbuild review` / PR-MR comments; Mode B: plan + cleanup + Targeted Proof |
-| Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | `context: fork`, Clean Code (Ch. 17) heuristics, multi-round Review Ledger (`.claude/reviews/latest.md`) |
+| Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | Clean Code (Ch. 17) heuristics, multi-round Review Ledger (`.claude/reviews/latest.md`) |
 | Sync docs & gotchas | `/dotvibing:sync` | `/dotsync` | Minimal targeted updates |
 | Diagnose & fix bug | `/dotvibing:fix` | `/dotfix` | Checks `gotchas.md` first + regression test |
 
