@@ -27,7 +27,7 @@ Audit changes without touching source code and track multi-round fixes in `.clau
      - Audit newly modified lines for regressions or severe new issues only.
      - **Never re-open** items marked `[VERIFIED]` or `[WONTFIX]` (prevent infinite nitpick loops).
    - Otherwise, start fresh at `Round: 1`.
-3. **Load project standards:** Read `.claude/ARCHITECTURE.md`, `.claude/DESIGN.md`, and `.claude/learnings/gotchas.md`, and apply the project's coding conventions.
+3. **Load project standards:** Read `.claude/ARCHITECTURE.md`, `.claude/DESIGN.md`, all rule files in the `rules` folder inside `.claude/`, and `.claude/learnings/gotchas.md`.
 4. **Audit across 6 dimensions:**
    - **Correctness & Edge Cases:** Bugs, race conditions, null/empty states, swallowed exceptions, PR/MR scope mismatch against stated title/description.
    - **Clean Code (Robert C. Martin, Ch. 17 Smells & Heuristics):**

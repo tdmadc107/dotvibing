@@ -19,7 +19,7 @@
 
 | Vai trò | Plugin | npm CLI | Thiết kế nổi bật |
 | :--- | :--- | :--- | :--- |
-| Khởi tạo ngữ cảnh | `/dotvibing:init` | `/dotinit` | Quét repo và điền file lõi (plugin: 4 file, không gồm `CLAUDE.md`; CLI: đủ 5 file) |
+| Khởi tạo ngữ cảnh | `/dotvibing:init` | `/dotinit` | Quét repo và điền 5 file lõi |
 | Lập kế hoạch | `/dotvibing:plan` | `/dotplan` | Khóa `Edit, NotebookEdit` + 5-Point Plan Quality Gate (Verifiability Gate tách Static Check & Targeted Proof) |
 | Thực thi & sửa review | `/dotvibing:build` | `/dotbuild` | 2 chế độ: Build từ plan (kèm dọn rác, chống test/build hình thức) & Fix từ `.claude/reviews/latest.md` / PR-MR comments |
 | Review độc lập | `/dotvibing:review` | `/dotreview` | Hỗ trợ local diff & GitHub PR / GitLab MR, audit theo *Clean Code* (Ch. 17), lưu Review Ledger 4 trạng thái (`OPEN`, `FIXED_BY_BUILD`, `VERIFIED`, `WONTFIX`) |

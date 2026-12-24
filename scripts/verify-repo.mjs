@@ -73,8 +73,8 @@ try {
   }
   assert.match(
     fs.readFileSync(path.join(tmpDir, ".claude/skills/dotinit/SKILL.md"), "utf8"),
-    /\.claude\/CLAUDE\.md/,
-    "CLI dotinit should still fill CLAUDE.md"
+    /Project memory file \(in `\.claude\/`\): Fill/,
+    "init must still fill the project memory file"
   );
   const gitignore = fs.readFileSync(path.join(tmpDir, ".gitignore"), "utf8");
   assert.ok(gitignore.includes(".claude/settings.local.json"), ".gitignore missing settings.local.json");

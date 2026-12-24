@@ -1,6 +1,6 @@
 ---
 name: build
-description: Implement an approved plan from .claude/plans/ or fix open findings from .claude/reviews/latest.md / PR-MR comments while following project conventions and Targeted Proof verification.
+description: Implement an approved plan from .claude/plans/ or fix open findings from .claude/reviews/latest.md / PR-MR comments while enforcing the project's rule files and Targeted Proof verification.
 argument-hint: "[plan path | review | PR/MR ref]"
 ---
 
@@ -18,7 +18,7 @@ Execute an approved plan cleanly or resolve review findings without test theater
      - If the argument names a plan file, read it; otherwise pick the most recent `Approved` or `Draft` plan in `.claude/plans/`.
      - If no plan exists: for a small 1–2 file task, ask confirmation to proceed directly; for larger tasks, advise running `/dotvibing:plan` first.
      - If the plan has `Status: Blocked` or failed Quality Gates, stop immediately and report the blockers instead of coding.
-2. **Load conventions:** Follow the project's coding and testing conventions, and read `.claude/DESIGN.md` if touching UI/API/DB.
+2. **Load rules:** Read the project's coding-style and testing rule files (in the `rules` folder inside `.claude/`), plus `.claude/DESIGN.md` if touching UI/API/DB.
 3. **Implement incrementally:**
    - Follow the plan steps (or review findings) strictly. Keep diffs focused and avoid speculative abstractions or unrelated refactors.
    - If you hit an unexpected architectural conflict, pause and inform the user instead of silently diverging.

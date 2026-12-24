@@ -2,7 +2,7 @@
 
 Structured Vibe Coding plugin providing 6 standalone, token-efficient skills:
 
-- `/dotvibing:init` — Scan the codebase and populate 4 context files in `.claude/`: `CONTEXT.md`, `ARCHITECTURE.md`, `DESIGN.md`, and `DOCS.md`
+- `/dotvibing:init` — Scan the codebase and populate the 5 core files in `.claude/`: Claude Code's project memory file, `CONTEXT.md`, `ARCHITECTURE.md`, `DESIGN.md`, and `DOCS.md`
 - `/dotvibing:plan` — Create a structured plan in `.claude/plans/` with a 5-Point Plan Quality Gate (read-only on source code)
 - `/dotvibing:build` — Implement an approved plan (with Targeted Proof verification) or fix findings from `.claude/reviews/latest.md` / PR-MR comments
 - `/dotvibing:review` — Local diff & GitHub PR / GitLab MR audit using Clean Code (Ch. 17) heuristics and a 4-state Review Ledger

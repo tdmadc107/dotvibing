@@ -14,7 +14,7 @@ Diagnose root cause cleanly and prevent regressions.
    - Reproduce the issue the user described (via failing test, CLI command, or log trace).
    - Trace to the exact root cause — do not patch symptoms blindly.
 3. **Implement minimal fix + regression test:**
-   - Apply the smallest clean fix aligned with `.claude/ARCHITECTURE.md` and the project's coding conventions.
+   - Apply the smallest clean fix aligned with `.claude/ARCHITECTURE.md` and the project's rule files (in the `rules` folder inside `.claude/`).
    - Add or update an automated test that fails before the fix and passes after.
 4. **Verify:** Run the relevant test suite and lint/typecheck.
 5. **Record durable learning:** If the root cause was non-obvious or environment-specific, append a concise 1-line entry to `.claude/learnings/gotchas.md`.
