@@ -24,6 +24,33 @@ assert.equal(marketplaceJson.plugins[0].name, "dotvibing");
 assert.equal(marketplaceJson.plugins[0].source, "./packages/claude-plugin");
 assert.ok(typeof hooksJson.hooks === "object" && hooksJson.hooks !== null, "hooks.json must wrap top-level hooks key");
 
+// Plugin text must stay free of wording the plugin directory's automated review refuses.
+// The directory's exact rules are not public; this list follows its refusal message.
+const pluginDir = path.join(rootDir, "packages/claude-plugin");
+const refusedText = [
+  /\b(CLAUDE|AGENTS|GEMINI)(\.local)?\.md\b/i,
+  /\.claude\/(rules|agents|hooks)\b/,
+  /\bsettings(\.local)?\.json\b/,
+  /\.mcp\.json\b/,
+  /\.env\b/,
+  /\$\{?[A-Za-z_]/,
+  /\b(npm|npx|pnpm|yarn|bunx?|pipx?|uvx|brew|curl|wget)\b/,
+  /\b(SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact)\b/,
+  /--(allowedTools|disallowedTools|dangerously-skip-permissions)\b/,
+  /&#\w+;/,
+];
+const webAddress = /https?:\/\/|\b(github|gitlab)\.com\b/;
+for (const entry of fs.readdirSync(pluginDir, { recursive: true })) {
+  const rel = String(entry).split(path.sep).join("/");
+  if (!/\.(md|json)$/.test(rel)) continue;
+  fs.readFileSync(path.join(pluginDir, rel), "utf8").split("\n").forEach((line, i) => {
+    const patterns = rel.startsWith("skills/") ? [...refusedText, webAddress] : refusedText;
+    for (const pattern of patterns) {
+      assert.doesNotMatch(line, pattern, `Plugin directory would likely refuse packages/claude-plugin/${rel}:${i + 1}`);
+    }
+  });
+}
+
 // 2. Run sync-assets.mjs
 execFileSync("node", [path.join(rootDir, "scripts/sync-assets.mjs")], { stdio: "inherit" });
 
@@ -44,6 +71,11 @@ try {
     const content = fs.readFileSync(skillFile, "utf8");
     assert.match(content, new RegExp(`^---\\r?\\nname:\\s*${skill}\\b`, "m"), `Frontmatter name mismatch for ${skill}`);
   }
+  assert.match(
+    fs.readFileSync(path.join(tmpDir, ".claude/skills/dotinit/SKILL.md"), "utf8"),
+    /\.claude\/CLAUDE\.md/,
+    "CLI dotinit should still fill CLAUDE.md"
+  );
   const gitignore = fs.readFileSync(path.join(tmpDir, ".gitignore"), "utf8");
   assert.ok(gitignore.includes(".claude/settings.local.json"), ".gitignore missing settings.local.json");
   assert.ok(gitignore.includes(".claude/reviews/"), ".gitignore missing .claude/reviews/");

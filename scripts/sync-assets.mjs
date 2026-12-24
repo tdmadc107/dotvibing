@@ -8,6 +8,8 @@ const rootDir = path.resolve(__dirname, "..");
 
 const templatesSrc = path.join(rootDir, "templates");
 const skillsSrc = path.join(rootDir, "packages", "claude-plugin", "skills");
+// CLI-only versions of plugin skills (e.g. init also fills CLAUDE.md, which the plugin must not mention)
+const skillOverridesSrc = path.join(rootDir, "packages", "cli", "skill-overrides");
 const assetsDest = path.join(rootDir, "packages", "cli", "assets");
 
 function copyDir(src, dest) {
@@ -62,6 +64,8 @@ for (const entry of fs.readdirSync(skillsSrc, { withFileTypes: true })) {
   const destSkillDir = path.join(cliSkillsDest, prefixedName);
 
   copyDir(srcSkillDir, destSkillDir);
+  const overrideDir = path.join(skillOverridesSrc, skillName);
+  if (fs.existsSync(overrideDir)) copyDir(overrideDir, destSkillDir);
 
   const skillFile = path.join(destSkillDir, "SKILL.md");
   if (fs.existsSync(skillFile)) {

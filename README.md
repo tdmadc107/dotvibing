@@ -67,7 +67,7 @@ To keep the plugin updated automatically, open `/plugin` â†’ **Marketplaces** â†
 
 1. Install the Claude Code Plugin (Option B) once globally for auto-updating `/dotvibing:*` skills.
 2. In each new project, run `npx dotvibing init --preset standard` to generate the `.claude/` docs and workspace folders without duplicating skills locally.
-3. Run `/dotvibing:init` (or `/dotinit` if using `--preset full`) to auto-populate the 5 core context files from your codebase.
+3. Run `/dotvibing:init` (or `/dotinit` if using `--preset full`) to auto-populate the context files from your codebase. The plugin skill fills 4 files and leaves `CLAUDE.md` to you or Claude Code's built-in `/init`; `/dotinit` fills all 5.
 
 ## Generated `.claude/` Structure
 
@@ -80,10 +80,10 @@ To keep the plugin updated automatically, open `/plugin` â†’ **Marketplaces** â†
 
 | Purpose | Claude Plugin Command | Local npm CLI Command | Key Design & Guardrails |
 | :--- | :--- | :--- | :--- |
-| Scan repo & fill core docs | `/dotvibing:init` | `/dotinit` | Single-layer repo scan |
+| Scan repo & fill core docs | `/dotvibing:init` | `/dotinit` | Single-layer repo scan (plugin: 4 files, CLI: 5 files including `CLAUDE.md`) |
 | Write structured plan | `/dotvibing:plan` | `/dotplan` | Locks source edits + 5-Point Plan Quality Gate (Behavior-Scoped Verifiability Gate) |
 | Implement plan or fix review | `/dotvibing:build` | `/dotbuild` | Mode A: `dotbuild review` / PR-MR comments; Mode B: plan + cleanup + Targeted Proof |
-| Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | `context: fork`, Clean Code (Ch. 17) heuristics, multi-round Review Ledger (`.claude/reviews/latest.md`) |
+| Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | Clean Code (Ch. 17) heuristics, multi-round Review Ledger (`.claude/reviews/latest.md`) |
 | Sync docs & gotchas | `/dotvibing:sync` | `/dotsync` | Minimal targeted updates |
 | Diagnose & fix bug | `/dotvibing:fix` | `/dotfix` | Checks `gotchas.md` first + regression test |
 
