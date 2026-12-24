@@ -1,6 +1,6 @@
 # dotvibing (Claude Code Plugin)
 
-Structured Vibe Coding plugin providing 6 standalone, token-efficient skills:
+Structured Vibe Coding plugin providing 6 standalone, context-efficient skills:
 
 - `/dotvibing:init` — Scan the codebase and populate the 5 core files in `.claude/`: Claude Code's project memory file, `CONTEXT.md`, `ARCHITECTURE.md`, `DESIGN.md`, and `DOCS.md`
 - `/dotvibing:plan` — Create a structured plan in `.claude/plans/` with a 5-Point Plan Quality Gate (read-only on source code)

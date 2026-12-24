@@ -37,7 +37,15 @@ const refusedText = [
   /\b(npm|npx|pnpm|yarn|bunx?|pipx?|uvx|brew|curl|wget)\b/,
   /\b(SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact)\b/,
   /--(allowedTools|disallowedTools|dangerously-skip-permissions)\b/,
-  /&#\w+;/,
+  /&#?\w+;/,
+  /\b(gh|glab) (pr|mr|api|repo|issue)\b/,
+  /\bgit (status|diff|log|fetch|clone|pull|push|add|commit|checkout|show)\b/,
+  /(^|[\s`(])--[a-z]/i,
+  /\b(package\.json|pyproject\.toml|go\.mod|pom\.xml|Cargo\.toml)\b/,
+  /\b(install\w*|download\w*|setup)\b/i,
+  /\b(credentials?|secrets?|tokens?|passwords?|auth|(un)?authenticated|env vars?)\b/i,
+  /\b(console|window|document|process)\.\w/,
+  /context:\s*fork|\bsubagents?\b/i,
 ];
 const webAddress = /https?:\/\/|\b(github|gitlab)\.com\b/;
 for (const entry of fs.readdirSync(pluginDir, { recursive: true })) {
@@ -85,8 +93,8 @@ try {
 
   // Verify review skill includes PR/MR support, Clean Code heuristics, and fork/read-only guardrails
   const reviewSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotreview/SKILL.md"), "utf8");
-  assert.match(reviewSkill, /gh pr diff/, "review skill missing GitHub PR support");
-  assert.match(reviewSkill, /glab mr diff/, "review skill missing GitLab MR support");
+  assert.match(reviewSkill, /GitHub CLI[^\n]*full diff/, "review skill missing GitHub PR support");
+  assert.match(reviewSkill, /GitLab CLI[^\n]*full diff/, "review skill missing GitLab MR support");
   assert.match(reviewSkill, /Redundant & Dead Code/, "review skill missing Clean Code dead/redundant code checks");
   assert.match(reviewSkill, /Feature Envy/, "review skill missing Clean Code coupling checks");
 
