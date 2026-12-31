@@ -1,7 +1,7 @@
 {
   "name": "dotvibing",
   "displayName": "dotvibing",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Structured Vibe Coding — 6 standalone 1-layer skills (init, plan, build, review, sync, fix) for .claude/ project workspaces.",
   "author": {
     "name": "tdmadc107"

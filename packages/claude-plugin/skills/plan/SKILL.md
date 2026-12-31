@@ -17,7 +17,7 @@ Create a concrete, architecture-aligned specification and validate it against th
 
 1. **Load project context first:**
    - Read `.claude/CONTEXT.md`, `.claude/ARCHITECTURE.md`, `.claude/DESIGN.md`, and `.claude/learnings/gotchas.md`.
-   - Inspect only the source files relevant to `$ARGUMENTS`.
+   - Inspect only the source files relevant to the user's request.
 2. **Draft the plan** following `.claude/plans/_template.md` and save to `.claude/plans/YYYY-MM-DD-<short-kebab-slug>.md`.
 3. **Run the 5-Point Plan Quality Gate (Pass/Fail) before finalizing:**
    - **1. Grounding Gate:** Every file path, symbol, and command in the plan is verified to exist in the repo.
