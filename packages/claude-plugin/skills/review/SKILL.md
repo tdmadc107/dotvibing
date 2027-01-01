@@ -50,20 +50,17 @@ Audit changes without touching source code and track multi-round fixes in `.clau
    - **Correctness & Business Rules:** Bugs, race conditions, null/empty states, swallowed exceptions, and mismatch with the plan or the stated PR/MR title and description.
 5. **Write `.claude/reviews/latest.md` & return compact summary:**
    - Set header fields (`Target`, `Round`, `Files`: the number and names of all changed files from step 1, `Verdict`: `Approve`, `Approve with minor notes`, or `Request changes`). Use `Request changes` while any Critical or Major item is `[OPEN]`.
-   - Format each finding using this exact line shape:
-     ```markdown
-     - [ ] `[R<N>-01]` [Critical|Major|Minor] [OPEN|FIXED_BY_BUILD|VERIFIED|WONTFIX] `file:line` — issue & concrete fix
-     ```
+   - Write each finding as one list line with exactly these parts, in this order, separated by single spaces:
+     1. an empty checkbox: `- [ ]`
+     2. the ID, wrapped in backticks: `[R<N>-01]`, where `<N>` is the round and the number counts up
+     3. the severity, no backticks: `[Critical]`, `[Major]`, or `[Minor]`
+     4. the status, no backticks: `[OPEN]`, `[FIXED_BY_BUILD]`, `[VERIFIED]`, or `[WONTFIX]`
+     5. one location, wrapped in backticks: `file:line`
+     6. an em dash, then the issue and a concrete fix
    - Record **every** problem you noticed as a finding, including Minor ones. Never mention a problem only in chat. One finding may group the same smell in several places.
-   - After the findings, write a `## Coverage (Round N)` table that replaces the one from the previous round:
-     ```markdown
-     | Check | Result |
-     | :--- | :--- |
-     | Rules / coding-style: <bullet in a few words> | R1-04 |
-     | Clean Code / Function Hygiene | clean: `applyTax`, `parseRow` have at most 3 params and no flags |
-     | Security / Dependencies & CI | n/a: no package or workflow files in the diff |
-     ```
+   - After the findings, write a `## Coverage (Round N)` section that replaces the one from the previous round. It is a Markdown table with two columns, `Check` and `Result`:
+     - `Check` names the group and the item, such as `Rules / coding-style: no silent catch`, `Clean Code / Function Hygiene`, or `Security / Dependencies & CI`.
      - Required rows: one per bullet of each rule file, one per Clean Code group (4), one per Security group (5), then Architecture, Design, Verification Quality, Known Gotchas, and Correctness & Business Rules.
-     - `Result` is the finding IDs, or `clean:` plus the functions or files you checked, or `n/a:` plus the reason. A bare `clean` is not allowed.
+     - `Result` is the finding IDs (`R1-04`), or `clean:` plus the functions or files you checked (`clean: applyTax and parseRow have at most 3 params and no flags`), or `n/a:` plus the reason (`n/a: no package or workflow files in the diff`). A bare `clean` is not allowed.
 6. **Self-check before replying:** List the changed files once more and compare them with `Files`, then compare the Coverage rows with the required list. If a file was not read, or a row is missing or has no evidence, do that check now and update the ledger.
 7. **Report to the main conversation:** the verdict, the findings by severity, and one coverage line such as `Coverage: files 6/6, rules 13/13, clean code 4/4, security 5/5, other 5/5`.

@@ -46,14 +46,15 @@ const refusedText = [
   /\b(credentials?|secrets?|tokens?|passwords?|auth|(un)?authenticated|env vars?)\b/i,
   /\b(console|window|document|process)\.\w/,
   /context:\s*fork|\bsubagents?\b/i,
+  /```|~~~/,
+  /https?:\/\/|\bwww\.|\b(github|gitlab)\.com\b/i,
+  /\]\[|\]\([^)]*\s[^)]*\)/,
 ];
-const webAddress = /https?:\/\/|\b(github|gitlab)\.com\b/;
 for (const entry of fs.readdirSync(pluginDir, { recursive: true })) {
   const rel = String(entry).split(path.sep).join("/");
   if (!/\.(md|json)$/.test(rel)) continue;
   fs.readFileSync(path.join(pluginDir, rel), "utf8").split("\n").forEach((line, i) => {
-    const patterns = rel.startsWith("skills/") ? [...refusedText, webAddress] : refusedText;
-    for (const pattern of patterns) {
+    for (const pattern of refusedText) {
       assert.doesNotMatch(line, pattern, `Plugin directory would likely refuse packages/claude-plugin/${rel}:${i + 1}`);
     }
   });
