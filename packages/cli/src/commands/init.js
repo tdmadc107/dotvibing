@@ -71,12 +71,17 @@ export async function runInit(options) {
 
   const stats = { created: [], skipped: [], overwritten: [] };
 
+  // Claude Code loads CLAUDE.md from the root or from .claude/. When only the root one exists, keep it as the single one.
+  const keepRootClaudeMd =
+    fs.existsSync(path.join(targetRoot, "CLAUDE.md")) && !fs.existsSync(path.join(claudeDir, "CLAUDE.md"));
+
   // 1. Core (all presets)
   mergeStats(
     stats,
     copyDirectory(path.join(templatesDir, "core"), claudeDir, {
       force: options.force,
       baseDir: targetRoot,
+      exclude: keepRootClaudeMd ? ["CLAUDE.md"] : [],
     })
   );
 
@@ -143,13 +148,17 @@ export async function runInit(options) {
     console.log(`  Skipped:     ${stats.skipped.length} (use --force to overwrite)`);
   }
   console.log(`  .gitignore:  ${gitignoreResult.status}`);
+  if (keepRootClaudeMd) {
+    console.log("  CLAUDE.md:   using the existing one at the project root");
+  }
 
   console.log("\nNext steps:");
   if (includeSkills) {
     console.log("  1. Open Claude Code and run /dotinit to populate your 5 core context files.");
     console.log("  2. Use /dotplan -> /dotbuild -> /dotreview -> /dotsync for daily work.");
   } else {
-    console.log("  1. Fill in .claude/CLAUDE.md and .claude/CONTEXT.md (or run /dotvibing:init with the Claude Plugin).");
+    const claudeMd = keepRootClaudeMd ? "CLAUDE.md" : ".claude/CLAUDE.md";
+    console.log(`  1. Fill in ${claudeMd} and .claude/CONTEXT.md (or run /dotvibing:init with the Claude Plugin).`);
     console.log("  2. Run `npx dotvibing doctor` anytime to verify your setup.");
   }
 }

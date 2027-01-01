@@ -67,7 +67,9 @@ To keep the plugin updated automatically, open `/plugin` → **Marketplaces** �
 
 1. Install the Claude Code Plugin (Option B) once globally for auto-updating `/dotvibing:*` skills.
 2. In each new project, run `npx dotvibing init --preset standard` to generate the `.claude/` docs and workspace folders without duplicating skills locally.
-3. Run `/dotvibing:init` (or `/dotinit` if using `--preset full`) to auto-populate the 5 core context files from your codebase.
+3. Run `/dotvibing:init` (or `/dotinit` if using `--preset full`) to auto-populate the 5 core context files from your codebase. It also creates any missing rule files, plan template, and gotchas log, so the plugin works without step 2.
+
+If your project already has a `CLAUDE.md` at its root, both the CLI and the skill keep using that file instead of adding a second one in `.claude/`.
 
 ## Generated `.claude/` Structure
 
@@ -80,18 +82,24 @@ To keep the plugin updated automatically, open `/plugin` → **Marketplaces** �
 
 | Purpose | Claude Plugin Command | Local npm CLI Command | Key Design & Guardrails |
 | :--- | :--- | :--- | :--- |
-| Scan repo & fill core docs | `/dotvibing:init` | `/dotinit` | Single-layer repo scan |
+| Scan repo & fill core docs | `/dotvibing:init` | `/dotinit` | Single-layer repo scan; creates missing `rules/`, plan template, and `gotchas.md`, never overwrites them |
 | Write structured plan | `/dotvibing:plan` | `/dotplan` | Locks source edits + 5-Point Plan Quality Gate (Behavior-Scoped Verifiability Gate) |
-| Implement plan or fix review | `/dotvibing:build` | `/dotbuild` | Mode A: `dotbuild review` / PR-MR comments; Mode B: plan + cleanup + Targeted Proof |
-| Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | Clean Code (Ch. 17) heuristics, multi-round Review Ledger (`.claude/reviews/latest.md`) |
+| Build a request, a plan, or review fixes | `/dotvibing:build` | `/dotbuild` | Mode A: `dotbuild review` / PR-MR comments; Mode B: any request, no plan needed; Mode C: plan. All with cleanup + Targeted Proof |
+| Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | 7 dimensions in every round (rules, Clean Code Ch. 17, security, ...) with a Coverage table as proof, multi-round Review Ledger (`.claude/reviews/latest.md`) |
 | Sync docs & gotchas | `/dotvibing:sync` | `/dotsync` | Minimal targeted updates |
 | Diagnose & fix bug | `/dotvibing:fix` | `/dotfix` | Checks `gotchas.md` first + regression test |
+
+Each skill works on its own. You can build without a plan, or review a PR that has no plan, no earlier build, and no `.claude/` files. A skill uses those files when they exist and says what was missing when they do not.
 
 ### Multi-Round Review & Fix Loop
 
 1. Run `/dotreview` (or `/dotreview #123` / `/dotreview !123`) — writes findings with IDs (`[R1-01]`) and status `[OPEN]` to `.claude/reviews/latest.md`.
 2. Run `/dotbuild review` — fixes `[OPEN]` Critical/Major items and marks them `[FIXED_BY_BUILD]`.
-3. Run `/dotreview` again (Round 2+) — re-verifies `[FIXED_BY_BUILD]` items to `[VERIFIED]`, checks regressions, and never re-opens `[VERIFIED]` or `[WONTFIX]` items.
+3. Run `/dotreview` again (Round 2+) — re-verifies `[FIXED_BY_BUILD]` items to `[VERIFIED]`, leaves `[VERIFIED]` and `[WONTFIX]` items alone, and audits the full diff again across all 7 dimensions.
+
+Every round ends with a `## Coverage` table in the ledger: one row per project rule, Clean Code group, and security group, each with finding IDs or what was checked. A missing row means that check was not done.
+
+`latest.md` always holds the most recent review. When you review something else, the previous ledger is kept next to it (for example `mr-12.md`) and picked up again when you return to it.
 
 ## Automated npm Release Setup (GitHub Actions)
 

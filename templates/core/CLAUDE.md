@@ -37,6 +37,6 @@ Do not guess project conventions. Read the relevant file before making changes:
 
 1. Read `.claude/CONTEXT.md`, `.claude/ARCHITECTURE.md`, and `.claude/DESIGN.md` before designing or modifying non-trivial features.
 2. Never commit secrets, `.env` files, `.claude/settings.local.json`, or `.claude/reviews/`.
-3. Before marking any implementation task complete, run configured static checks (`lint`, `typecheck`) and the exact Targeted Behavioral Proof from the plan (avoid meaningless test/build theater).
+3. Before marking any implementation task complete, run configured static checks (`lint`, `typecheck`) and the Targeted Behavioral Proof from the plan, or one you set for the task when there is no plan (avoid meaningless test/build theater).
 4. When architecture, APIs, or gotchas change, update the corresponding `.claude/` file before finishing.
 5. Prefer minimal, reversible changes over speculative refactors.

@@ -46,14 +46,15 @@ const refusedText = [
   /\b(credentials?|secrets?|tokens?|passwords?|auth|(un)?authenticated|env vars?)\b/i,
   /\b(console|window|document|process)\.\w/,
   /context:\s*fork|\bsubagents?\b/i,
+  /```|~~~/,
+  /https?:\/\/|\bwww\.|\b(github|gitlab)\.com\b/i,
+  /\]\[|\]\([^)]*\s[^)]*\)/,
 ];
-const webAddress = /https?:\/\/|\b(github|gitlab)\.com\b/;
 for (const entry of fs.readdirSync(pluginDir, { recursive: true })) {
   const rel = String(entry).split(path.sep).join("/");
   if (!/\.(md|json)$/.test(rel)) continue;
   fs.readFileSync(path.join(pluginDir, rel), "utf8").split("\n").forEach((line, i) => {
-    const patterns = rel.startsWith("skills/") ? [...refusedText, webAddress] : refusedText;
-    for (const pattern of patterns) {
+    for (const pattern of refusedText) {
       assert.doesNotMatch(line, pattern, `Plugin directory would likely refuse packages/claude-plugin/${rel}:${i + 1}`);
     }
   });
@@ -78,12 +79,21 @@ try {
     assert.ok(fs.existsSync(skillFile), `Missing local skill ${skill}`);
     const content = fs.readFileSync(skillFile, "utf8");
     assert.match(content, new RegExp(`^---\\r?\\nname:\\s*${skill}\\b`, "m"), `Frontmatter name mismatch for ${skill}`);
+    assert.doesNotMatch(content, /\/dotvibing:/, `sync-assets should rewrite /dotvibing:* references in ${skill}`);
+    // Every skill must work on its own: init starts from nothing, the others must not require a plan, review, or .claude/ file
+    assert.doesNotMatch(content, /\/dot(init|plan|build|review|sync|fix)\b/, `${skill} must not send the user to another skill`);
+    if (skill !== "dotinit") {
+      assert.match(content, /This skill never needs another skill to have run first/, `${skill} must work on its own`);
+    }
   }
-  assert.match(
-    fs.readFileSync(path.join(tmpDir, ".claude/skills/dotinit/SKILL.md"), "utf8"),
-    /Project memory file \(in `\.claude\/`\): Fill/,
-    "init must still fill the project memory file"
-  );
+  const initSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotinit/SKILL.md"), "utf8");
+  assert.match(initSkill, /Project memory file \(where step 1 placed it\): Fill/, "init must still fill the project memory file");
+  assert.match(initSkill, /do not create a second one in `\.claude\/`/, "init must keep a single project memory file");
+  assert.match(initSkill, /only if missing\.\*\* Never change one that already exists/, "init must not overwrite workspace files");
+  // Without these files, plan, build, fix, and review have nothing to follow when only the plugin is used
+  for (const file of ["coding-style.md", "testing.md", "git-workflow.md", ".claude/plans/_template.md", ".claude/learnings/gotchas.md", ".claude/reviews/"]) {
+    assert.ok(initSkill.includes(`\`${file}\``), `init skill must create or list ${file}`);
+  }
   const gitignore = fs.readFileSync(path.join(tmpDir, ".gitignore"), "utf8");
   assert.ok(gitignore.includes(".claude/settings.local.json"), ".gitignore missing settings.local.json");
   assert.ok(gitignore.includes(".claude/reviews/"), ".gitignore missing .claude/reviews/");
@@ -98,11 +108,34 @@ try {
   assert.match(reviewSkill, /Redundant & Dead Code/, "review skill missing Clean Code dead/redundant code checks");
   assert.match(reviewSkill, /Feature Envy/, "review skill missing Clean Code coupling checks");
 
+  // Later rounds once audited "regressions or severe new issues only", which dropped rules, Clean Code, and security
+  assert.doesNotMatch(reviewSkill, /issues only|newly modified lines/i, "review skill must not narrow the audit in later rounds");
+  assert.match(reviewSkill, /Every round audits the full diff across all 7 dimensions/, "review skill must audit every dimension in every round");
+  for (const dimension of [
+    "Project Rules",
+    "Clean Code",
+    "Security",
+    "Architecture & Design Alignment",
+    "Verification Quality",
+    "Known Gotchas",
+    "Correctness & Business Rules",
+  ]) {
+    assert.ok(reviewSkill.includes(`   - **${dimension}`), `review skill missing dimension: ${dimension}`);
+  }
+  assert.match(reviewSkill, /## Coverage \(Round N\)/, "review skill must require a Coverage table");
+  assert.match(reviewSkill, /list every changed file, again in every round/, "review skill must rebuild the file list in every round");
+  assert.match(reviewSkill, /Name untracked files one by one/, "review skill must cover untracked files");
+  assert.match(reviewSkill, /`Request changes` while any Critical or Major item is `\[OPEN\]`/, "review skill must tie the verdict to open items");
+  assert.match(reviewSkill, /first copy it unchanged to a file named after that target/, "review skill must keep the ledger of another target");
+  assert.match(reviewSkill, /\*\*Self-check before replying:\*\*/, "review skill must check its own coverage before replying");
+  assert.match(reviewSkill, /write the whole file again with the Write tool/, "review skill blocks Edit, so it must say how to update the ledger");
+
   // Verify plan skill includes 5-point Quality Gate & Behavior-Scoped Verifiability Gate
   const planSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotplan/SKILL.md"), "utf8");
   assert.match(planSkill, /5-Point Plan Quality Gate/, "plan skill missing 5-Point Plan Quality Gate");
   assert.match(planSkill, /Verifiability Gate/, "plan skill missing Verifiability Gate");
   assert.match(planSkill, /Status: Blocked/, "plan skill missing Blocked status enforcement");
+  assert.match(planSkill, /write the whole file again with the Write tool/, "plan skill blocks Edit, so it must say how to update the plan");
 
   // Verify review ledger 4-state machine
   assert.match(reviewSkill, /disallowed-tools:\s*Edit, NotebookEdit/, "review skill should allow writing ledger while blocking Edit");
@@ -115,7 +148,9 @@ try {
   assert.match(buildSkill, /Status: Blocked/, "build skill missing Blocked plan check");
   assert.match(buildSkill, /Targeted Behavioral Proof/, "build skill missing targeted verification rule");
   assert.match(buildSkill, /FIXED_BY_BUILD/, "build skill missing FIXED_BY_BUILD handoff");
-  assert.match(buildSkill, /\/dotplan/, "sync-assets should rewrite /dotvibing:plan -> /dotplan in dotbuild");
+  assert.match(buildSkill, /Mode B — Build a Direct Request/, "build skill must build a request that has no plan");
+  assert.match(buildSkill, /Do not ask for a plan or for confirmation/, "build skill must not require a plan");
+  assert.match(buildSkill, /add these scenarios to the matching test file/, "build skill must keep tests when there is no plan");
   assert.match(buildSkill, /debug logs/, "build skill missing pre-finish cleanup check");
 
   // Verify idempotency (second init skips existing files)
@@ -165,6 +200,22 @@ try {
     execFileSync("node", [cliEntry, "doctor", "--cwd", minSkillsDir], { stdio: "pipe" });
   } finally {
     fs.rmSync(minSkillsDir, { recursive: true, force: true });
+  }
+
+  // Verify an existing root CLAUDE.md stays the only one, and doctor accepts it
+  const rootMdDir = fs.mkdtempSync(path.join(os.tmpdir(), "dotvibing-rootmd-"));
+  try {
+    const original = "# My project\n";
+    fs.writeFileSync(path.join(rootMdDir, "CLAUDE.md"), original, "utf8");
+    for (const args of [["--preset", "standard"], ["--preset", "standard", "--force"]]) {
+      execFileSync("node", [cliEntry, "init", ...args, "--cwd", rootMdDir], { stdio: "pipe" });
+      assert.ok(!fs.existsSync(path.join(rootMdDir, ".claude/CLAUDE.md")), "init must not add a second CLAUDE.md");
+      assert.equal(fs.readFileSync(path.join(rootMdDir, "CLAUDE.md"), "utf8"), original, "init must not change the root CLAUDE.md");
+    }
+    const rootDoctor = execFileSync("node", [cliEntry, "doctor", "--cwd", rootMdDir], { encoding: "utf8" });
+    assert.match(rootDoctor, /\[OK\]\s+CLAUDE\.md \(/, "doctor must accept CLAUDE.md at the project root");
+  } finally {
+    fs.rmSync(rootMdDir, { recursive: true, force: true });
   }
 
   // Negative tests: missing/empty flag values
