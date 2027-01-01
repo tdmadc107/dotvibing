@@ -16,7 +16,7 @@ Populate or refresh the 5 core files based strictly on what exists in this repos
      - In both places: keep both, add to the one in `.claude/` only what the root one lacks, and point out the overlap in your final response.
    - Keep what people already wrote in any of these files. Replace only unfilled placeholders and facts the code now contradicts.
 2. **Inspect the codebase** (read-only pass):
-   - Read `README.md`, the project manifest (Node.js, Python, Go, Rust, Java, or whichever the repo uses), and top-level configuration files.
+   - Read `README.md`, the project manifest (JavaScript, Python, Go, Rust, Java, or whichever the repo uses), and top-level configuration files.
    - Map the top 2–3 levels of directory structure and key entry points.
    - Check CI workflows, test scripts, lint/build commands, lint and format configuration, and the last 20 commit messages.
 3. **Populate each file cleanly without overlap:**
@@ -26,7 +26,7 @@ Populate or refresh the 5 core files based strictly on what exists in this repos
    - `.claude/DESIGN.md`: Record observable UI/API/DB/error-handling conventions found in code.
    - `.claude/DOCS.md`: List links, getting-started steps, and existing docs/ADRs found in the repo.
 4. **Create the workspace files the other skills read, only if missing.** Never change one that already exists:
-   - `coding-style.md`, `testing.md`, and `git-workflow.md` in the `rules` folder inside `.claude/`: 4–6 short bullets each, every bullet checkable against a diff. Skip a topic that another file in that folder already covers. Take the bullets from what the repo shows. Where the repo shows nothing, use a common default and end that bullet with `(default, please confirm)`.
+   - Three Markdown files in the `rules` folder inside `.claude/`, named `coding-style`, `testing`, and `git-workflow`: 4–6 short bullets each, every bullet checkable against a diff. Skip a topic that another file in that folder already covers. Take the bullets from what the repo shows. Where the repo shows nothing, use a common default and end that bullet with `(default, please confirm)`.
    - `.claude/plans/_template.md`: header lines `Date`, `Status` (`Draft | Blocked | Approved | In Progress | Done`), and `Related Docs Checked`; then the sections Goal, Scope (In Scope, Out of Scope), Affected Files & Modules, Implementation Steps (checkboxes), Verification Plan (static checks, targeted behavioral proof), Risks & Rollback, and Plan Quality Gate with one checkbox per gate: Grounding, Architecture & Design, Scope & Simplicity, Verifiability, Risk & Reversibility.
    - `.claude/learnings/gotchas.md`: a title, the entry format (`YYYY-MM-DD — Title: symptom → root cause → verified fix`), and an empty entries section.
    - `.gitignore`: add `.claude/reviews/` if it is not ignored yet, because review reports can describe unfixed weaknesses.

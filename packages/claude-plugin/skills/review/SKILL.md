@@ -15,7 +15,7 @@ This skill never needs another skill to have run first. A missing plan, review, 
 
 ## Guardrails
 
-- **Never edit source code.** You may only write review ledgers inside `.claude/reviews/`; the current one is always `latest.md`. The Edit tool is turned off during a review, so to change the ledger, write the whole file again with the Write tool and keep every earlier item.
+- **Never edit source code.** You may only write review ledgers inside `.claude/reviews/`; the current one is always `.claude/reviews/latest.md`. The Edit tool is turned off during a review, so to change the ledger, write the whole file again with the Write tool and keep every earlier item.
 - **Every round audits the full diff across all 7 dimensions in step 4.** A later round changes how old items are handled, never how much is checked. Checking the change against its plan is one dimension of seven, not the whole review.
 - **The review is not finished until every Coverage row in step 5 is filled** from files you listed and read in this round. Never reuse a file list, a file's content, or a row from memory of an earlier round.
 
@@ -29,7 +29,7 @@ This skill never needs another skill to have run first. A missing plan, review, 
    - **Fallback:** If the GitHub or GitLab CLI is unavailable or not signed in, use Git to fetch the remote branches and diff the head branch against its merge base with the base branch.
    - **Then list every changed file, again in every round,** from Git or the PR/MR itself. Name untracked files one by one: Git's diff leaves them out, and its short status shows a new folder as a single line. Read each listed file's diff, or the whole file if it is new.
 2. **Check `.claude/reviews/latest.md` for prior rounds:**
-   - If the file exists but its `Target` is a different one, first copy it unchanged to a file named after that target, such as `.claude/reviews/mr-12.md`, `pr-34.md`, or `local-diff.md`. Its open and declined items are still needed. Then, if a saved ledger for the current target exists in that folder, continue from it as the prior round.
+   - If the file exists but its `Target` is a different one, first copy it unchanged to another Markdown file in the same folder, named after that target: `mr-12`, `pr-34`, or `local-diff`, for example. Its open and declined items are still needed. Then, if a saved ledger for the current target exists in that folder, continue from it as the prior round.
    - If there is a prior round for the current target, increment `Round` (`N+1`) and carry the old items over:
      - Re-check every `[FIXED_BY_BUILD]` and `[OPEN]` item against the current code -> mark `[VERIFIED]` if properly fixed, or keep `[OPEN]` with a short reason.
      - Keep `[VERIFIED]` and `[WONTFIX]` lines unchanged and do not raise the same point again. If a `[VERIFIED]` problem is back in the code, add a new item that names the old ID.

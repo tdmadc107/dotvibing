@@ -1,6 +1,6 @@
 {
   "name": "dotvibing-monorepo",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "Structured Vibe Coding — npm CLI and Claude Code plugin monorepo",
   "workspaces": [
