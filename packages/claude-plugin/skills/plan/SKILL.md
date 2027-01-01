@@ -14,7 +14,7 @@ This skill never needs another skill to have run first. A missing plan, review, 
 
 ## Guardrails
 
-- **Do not edit source code.** You may only write the plan document inside `.claude/plans/`.
+- **Do not edit source code.** You may only write the plan document inside `.claude/plans/`. The Edit tool is turned off while planning, so to change the plan, write the whole file again with the Write tool.
 - Keep the plan concise, actionable, and grounded strictly in verified repository files.
 
 ## Steps

@@ -99,6 +99,8 @@ Each skill works on its own. You can build without a plan, or review a PR that h
 
 Every round ends with a `## Coverage` table in the ledger: one row per project rule, Clean Code group, and security group, each with finding IDs or what was checked. A missing row means that check was not done.
 
+`latest.md` always holds the most recent review. When you review something else, the previous ledger is kept next to it (for example `mr-12.md`) and picked up again when you return to it.
+
 ## Automated npm Release Setup (GitHub Actions)
 
 This repository includes `.github/workflows/publish-npm.yml` to automatically detect a new version on `main`, run `npm test`, publish `packages/cli` to npm via OIDC, and create git tag `vX.Y.Z`.

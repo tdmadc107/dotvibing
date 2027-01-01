@@ -19,10 +19,10 @@
 
 | Vai trò | Plugin | npm CLI | Thiết kế nổi bật |
 | :--- | :--- | :--- | :--- |
-| Khởi tạo ngữ cảnh | `/dotvibing:init` | `/dotinit` | Quét repo và điền 5 file lõi |
+| Khởi tạo ngữ cảnh | `/dotvibing:init` | `/dotinit` | Quét repo, điền 5 file lõi và tạo `rules/`, template plan, `gotchas.md` nếu thiếu |
 | Lập kế hoạch | `/dotvibing:plan` | `/dotplan` | Khóa `Edit, NotebookEdit` + 5-Point Plan Quality Gate (Verifiability Gate tách Static Check & Targeted Proof) |
-| Thực thi & sửa review | `/dotvibing:build` | `/dotbuild` | 2 chế độ: Build từ plan (kèm dọn rác, chống test/build hình thức) & Fix từ `.claude/reviews/latest.md` / PR-MR comments |
-| Review độc lập | `/dotvibing:review` | `/dotreview` | Hỗ trợ local diff & GitHub PR / GitLab MR, audit theo *Clean Code* (Ch. 17), lưu Review Ledger 4 trạng thái (`OPEN`, `FIXED_BY_BUILD`, `VERIFIED`, `WONTFIX`) |
+| Thực thi & sửa review | `/dotvibing:build` | `/dotbuild` | 3 chế độ: Build trực tiếp theo yêu cầu (không cần plan), Build từ plan & Fix từ `.claude/reviews/latest.md` / PR-MR comments; đều kèm dọn rác, chống test/build hình thức |
+| Review độc lập | `/dotvibing:review` | `/dotreview` | Hỗ trợ local diff & GitHub PR / GitLab MR, audit đủ 7 hạng mục ở mọi round (rule dự án, *Clean Code* Ch. 17, security, ...) kèm bảng Coverage, lưu Review Ledger 4 trạng thái (`OPEN`, `FIXED_BY_BUILD`, `VERIFIED`, `WONTFIX`) |
 | Đồng bộ tài liệu | `/dotvibing:sync` | `/dotsync` | Cập nhật `ARCHITECTURE.md`, `DOCS.md`, `gotchas.md` |
 | Sửa lỗi có hệ thống | `/dotvibing:fix` | `/dotfix` | Đọc `gotchas.md` trước, sửa root cause, thêm regression test & ghi bài học |
 

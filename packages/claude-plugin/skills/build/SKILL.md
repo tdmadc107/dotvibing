@@ -40,5 +40,5 @@ This skill never needs another skill to have run first. A missing plan, review, 
 5. **Update ledger / plan status, if there is one:**
    - **Mode A:** If the findings came from `.claude/reviews/latest.md`, change each resolved item from `[OPEN]` to `[FIXED_BY_BUILD]` with a 1-line note of what changed (never mark `[VERIFIED]` — only review may verify and close).
    - **Mode A, PR/MR comments:** List each comment with what you changed for it in the final response.
-   - **Mode B:** Report the scope, the changed files, and the proof with its result. Update a plan file only if you used it.
+   - **Mode B:** Report the scope, the changed files, and the proof with its result. If a plan covered this same request, check off its steps and set its `Status: Done`; leave every other plan alone.
    - **Mode C:** Check off completed steps (`- [x]`) and set `Status: Done` in the plan file.

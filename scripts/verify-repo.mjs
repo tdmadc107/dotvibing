@@ -126,6 +126,7 @@ try {
   assert.match(reviewSkill, /list every changed file, again in every round/, "review skill must rebuild the file list in every round");
   assert.match(reviewSkill, /Name untracked files one by one/, "review skill must cover untracked files");
   assert.match(reviewSkill, /`Request changes` while any Critical or Major item is `\[OPEN\]`/, "review skill must tie the verdict to open items");
+  assert.match(reviewSkill, /first copy it unchanged to a file named after that target/, "review skill must keep the ledger of another target");
   assert.match(reviewSkill, /\*\*Self-check before replying:\*\*/, "review skill must check its own coverage before replying");
   assert.match(reviewSkill, /write the whole file again with the Write tool/, "review skill blocks Edit, so it must say how to update the ledger");
 
@@ -134,6 +135,7 @@ try {
   assert.match(planSkill, /5-Point Plan Quality Gate/, "plan skill missing 5-Point Plan Quality Gate");
   assert.match(planSkill, /Verifiability Gate/, "plan skill missing Verifiability Gate");
   assert.match(planSkill, /Status: Blocked/, "plan skill missing Blocked status enforcement");
+  assert.match(planSkill, /write the whole file again with the Write tool/, "plan skill blocks Edit, so it must say how to update the plan");
 
   // Verify review ledger 4-state machine
   assert.match(reviewSkill, /disallowed-tools:\s*Edit, NotebookEdit/, "review skill should allow writing ledger while blocking Edit");
