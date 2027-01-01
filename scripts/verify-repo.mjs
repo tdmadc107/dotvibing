@@ -98,6 +98,24 @@ try {
   assert.match(reviewSkill, /Redundant & Dead Code/, "review skill missing Clean Code dead/redundant code checks");
   assert.match(reviewSkill, /Feature Envy/, "review skill missing Clean Code coupling checks");
 
+  // Later rounds once audited "regressions or severe new issues only", which dropped rules, Clean Code, and security
+  assert.doesNotMatch(reviewSkill, /issues only|newly modified lines/i, "review skill must not narrow the audit in later rounds");
+  assert.match(reviewSkill, /Every round audits the full diff across all 7 dimensions/, "review skill must audit every dimension in every round");
+  for (const dimension of [
+    "Project Rules",
+    "Clean Code",
+    "Security",
+    "Architecture & Design Alignment",
+    "Verification Quality",
+    "Known Gotchas",
+    "Correctness & Business Rules",
+  ]) {
+    assert.ok(reviewSkill.includes(`   - **${dimension}`), `review skill missing dimension: ${dimension}`);
+  }
+  assert.match(reviewSkill, /## Coverage \(Round N\)/, "review skill must require a Coverage table");
+  assert.match(reviewSkill, /list every changed file, again in every round/, "review skill must rebuild the file list in every round");
+  assert.match(reviewSkill, /Name untracked files one by one/, "review skill must cover untracked files");
+
   // Verify plan skill includes 5-point Quality Gate & Behavior-Scoped Verifiability Gate
   const planSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotplan/SKILL.md"), "utf8");
   assert.match(planSkill, /5-Point Plan Quality Gate/, "plan skill missing 5-Point Plan Quality Gate");

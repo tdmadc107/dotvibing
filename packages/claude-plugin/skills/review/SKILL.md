@@ -12,6 +12,8 @@ Audit changes without touching source code and track multi-round fixes in `.clau
 ## Guardrails
 
 - **Never edit source code.** You may only write the review ledger to `.claude/reviews/latest.md`.
+- **Every round audits the full diff across all 7 dimensions in step 4.** A later round changes how old items are handled, never how much is checked. Checking the change against its plan is one dimension of seven, not the whole review.
+- **The review is not finished until every Coverage row in step 5 is filled** from files you listed and read in this round. Never reuse a file list, a file's content, or a row from memory of an earlier round.
 
 ## Steps
 
@@ -19,30 +21,49 @@ Audit changes without touching source code and track multi-round fixes in `.clau
    - **GitHub PR** (`#123`, `123`, or a pull request URL): Use the GitHub CLI to view the PR's title, body, base branch, head branch, and changed files, then get its full diff.
    - **GitLab MR** (`!123`, `mr 123`, or a merge request URL): Use the GitLab CLI to view the MR's details, then get its full diff.
    - **Branch / commit range** (e.g. `main...HEAD`): Use Git to list the commits in the range (one line each) and get the diff of the range.
-   - **Empty (default):** Use Git to check the working tree status, the unstaged diff, and the staged diff (if anything is staged).
+   - **Empty (default):** Use Git to check the working tree status, the unstaged diff, the staged diff (if anything is staged), and every untracked file.
    - **Fallback:** If the GitHub or GitLab CLI is unavailable or not signed in, use Git to fetch the remote branches and diff the head branch against its merge base with the base branch.
+   - **Then list every changed file, again in every round,** from Git or the PR/MR itself. Name untracked files one by one: Git's diff leaves them out, and its short status shows a new folder as a single line. Read each listed file's diff, or the whole file if it is new.
 2. **Check `.claude/reviews/latest.md` for prior rounds:**
-   - If the file exists and its `Target` matches the current target, increment `Round` (`N+1`) and enter **Re-verify + Regression Mode**:
-     - Re-check every `[FIXED_BY_BUILD]` and `[OPEN]` item against the current diff -> mark `[VERIFIED]` if properly fixed, or keep `[OPEN]` with a short reason.
-     - Audit newly modified lines for regressions or severe new issues only.
-     - **Never re-open** items marked `[VERIFIED]` or `[WONTFIX]` (prevent infinite nitpick loops).
+   - If the file exists and its `Target` matches the current target, increment `Round` (`N+1`) and carry the old items over:
+     - Re-check every `[FIXED_BY_BUILD]` and `[OPEN]` item against the current code -> mark `[VERIFIED]` if properly fixed, or keep `[OPEN]` with a short reason.
+     - Keep `[VERIFIED]` and `[WONTFIX]` lines unchanged and do not raise the same point again. If a `[VERIFIED]` problem is back in the code, add a new item that names the old ID.
    - Otherwise, start fresh at `Round: 1`.
-3. **Load project standards:** Read `.claude/ARCHITECTURE.md`, `.claude/DESIGN.md`, all rule files in the `rules` folder inside `.claude/`, and `.claude/learnings/gotchas.md`.
-4. **Audit across 6 dimensions:**
-   - **Correctness & Edge Cases:** Bugs, race conditions, null/empty states, swallowed exceptions, PR/MR scope mismatch against stated title/description.
+   - **In both cases, do steps 3–5 in full.** Earlier rounds can have missed whole dimensions, so never limit a round to changed lines, old items, or severe issues.
+3. **Load project standards:** Read `.claude/ARCHITECTURE.md`, `.claude/DESIGN.md`, all rule files in the `rules` folder inside `.claude/`, `.claude/learnings/gotchas.md`, and the plan in `.claude/plans/` that this change implements (if there is one). If a file is missing or still an unfilled template, say so in its Coverage row and in your reply.
+4. **Audit the full diff across 7 dimensions.** Each bullet and group below becomes a Coverage row in step 5, so check every one of them, not only the ones that look relevant:
+   - **Project Rules:** Check the diff against every bullet of every rule file.
    - **Clean Code (Robert C. Martin, Ch. 17 Smells & Heuristics):**
      - *Redundant & Dead Code (G5, G9, F4, C5):* Duplicated logic (DRY violations), unused imports/variables/params, dead functions, unreachable branches, commented-out code.
      - *Function Hygiene (F1–F3, G30, G31):* Functions doing more than one thing, too many parameters (`> 3`), boolean Flag Arguments, hidden side effects / temporal couplings, deep nesting.
      - *Clarity & Naming (N1–N7, G25, G29, C1–C3):* Cryptic/inconsistent names, magic numbers/strings, confusing negative conditionals, redundant or obsolete comments.
      - *Abstraction & Coupling (G6, G14, G36):* Wrong level of abstraction, Feature Envy across modules, speculative over-engineered wrappers.
+   - **Security:**
+     - *Injection:* Untrusted input reaching a query, shell command, file path, outgoing address, template, or regular expression.
+     - *Access Control:* Missing login, role, or record-ownership checks; values from the client trusted without checking.
+     - *Sensitive Values:* Hard-coded keys, private data in logs, internal details in error responses.
+     - *Randomness & Crypto:* Guessable codes, weak hashing, unsafe comparison of signatures.
+     - *Dependencies & CI:* New or changed packages, workflow files, and build scripts.
    - **Architecture & Design Alignment:** Boundary violations or convention drift against `ARCHITECTURE.md` and `DESIGN.md`.
-   - **Security:** Injection, login or permission bypass, exposure of sensitive values, unsafe input handling.
    - **Verification Quality:** Missing behavioral tests for non-trivial logic/bug fixes, or bloated/tautological test theater.
    - **Known Gotchas:** Any repeat of pitfalls logged in `learnings/gotchas.md`.
+   - **Correctness & Business Rules:** Bugs, race conditions, null/empty states, swallowed exceptions, and mismatch with the plan or the stated PR/MR title and description.
 5. **Write `.claude/reviews/latest.md` & return compact summary:**
-   - Set header fields (`Target`, `Round`, `Verdict`: `Approve`, `Approve with minor notes`, or `Request changes`).
+   - Set header fields (`Target`, `Round`, `Files`: the number and names of all changed files from step 1, `Verdict`: `Approve`, `Approve with minor notes`, or `Request changes`). Use `Request changes` while any Critical or Major item is `[OPEN]`.
    - Format each finding using this exact line shape:
      ```markdown
      - [ ] `[R<N>-01]` [Critical|Major|Minor] [OPEN|FIXED_BY_BUILD|VERIFIED|WONTFIX] `file:line` — issue & concrete fix
      ```
-   - Return the concise report to the main conversation.
+   - Record **every** problem you noticed as a finding, including Minor ones. Never mention a problem only in chat. One finding may group the same smell in several places.
+   - After the findings, write a `## Coverage (Round N)` table that replaces the one from the previous round:
+     ```markdown
+     | Check | Result |
+     | :--- | :--- |
+     | Rules / coding-style: <bullet in a few words> | R1-04 |
+     | Clean Code / Function Hygiene | clean: `applyTax`, `parseRow` have at most 3 params and no flags |
+     | Security / Dependencies & CI | n/a: no package or workflow files in the diff |
+     ```
+     - Required rows: one per bullet of each rule file, one per Clean Code group (4), one per Security group (5), then Architecture, Design, Verification Quality, Known Gotchas, and Correctness & Business Rules.
+     - `Result` is the finding IDs, or `clean:` plus the functions or files you checked, or `n/a:` plus the reason. A bare `clean` is not allowed.
+6. **Self-check before replying:** List the changed files once more and compare them with `Files`, then compare the Coverage rows with the required list. If a file was not read, or a row is missing or has no evidence, do that check now and update the ledger.
+7. **Report to the main conversation:** the verdict, the findings by severity, and one coverage line such as `Coverage: files 6/6, rules 13/13, clean code 4/4, security 5/5, other 5/5`.

@@ -83,7 +83,7 @@ To keep the plugin updated automatically, open `/plugin` → **Marketplaces** �
 | Scan repo & fill core docs | `/dotvibing:init` | `/dotinit` | Single-layer repo scan |
 | Write structured plan | `/dotvibing:plan` | `/dotplan` | Locks source edits + 5-Point Plan Quality Gate (Behavior-Scoped Verifiability Gate) |
 | Implement plan or fix review | `/dotvibing:build` | `/dotbuild` | Mode A: `dotbuild review` / PR-MR comments; Mode B: plan + cleanup + Targeted Proof |
-| Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | Clean Code (Ch. 17) heuristics, multi-round Review Ledger (`.claude/reviews/latest.md`) |
+| Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | 7 dimensions in every round (rules, Clean Code Ch. 17, security, ...) with a Coverage table as proof, multi-round Review Ledger (`.claude/reviews/latest.md`) |
 | Sync docs & gotchas | `/dotvibing:sync` | `/dotsync` | Minimal targeted updates |
 | Diagnose & fix bug | `/dotvibing:fix` | `/dotfix` | Checks `gotchas.md` first + regression test |
 
@@ -91,7 +91,9 @@ To keep the plugin updated automatically, open `/plugin` → **Marketplaces** �
 
 1. Run `/dotreview` (or `/dotreview #123` / `/dotreview !123`) — writes findings with IDs (`[R1-01]`) and status `[OPEN]` to `.claude/reviews/latest.md`.
 2. Run `/dotbuild review` — fixes `[OPEN]` Critical/Major items and marks them `[FIXED_BY_BUILD]`.
-3. Run `/dotreview` again (Round 2+) — re-verifies `[FIXED_BY_BUILD]` items to `[VERIFIED]`, checks regressions, and never re-opens `[VERIFIED]` or `[WONTFIX]` items.
+3. Run `/dotreview` again (Round 2+) — re-verifies `[FIXED_BY_BUILD]` items to `[VERIFIED]`, leaves `[VERIFIED]` and `[WONTFIX]` items alone, and audits the full diff again across all 7 dimensions.
+
+Every round ends with a `## Coverage` table in the ledger: one row per project rule, Clean Code group, and security group, each with finding IDs or what was checked. A missing row means that check was not done.
 
 ## Automated npm Release Setup (GitHub Actions)
 
