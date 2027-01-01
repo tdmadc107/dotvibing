@@ -50,12 +50,21 @@ const refusedText = [
   /https?:\/\/|\bwww\.|\b(github|gitlab)\.com\b/i,
   /\]\[|\]\([^)]*\s[^)]*\)/,
 ];
+// The directory also refuses web addresses the live version does not have, and file names can look like one: .md is a
+// country domain. Only these names, already in the live version, may appear; the second group only as part of a path.
+const knownFileNames = new Set(["ARCHITECTURE.md", "CONTEXT.md", "DESIGN.md", "DOCS.md", "README.md"]);
+const knownPathNames = new Set(["latest.md", "gotchas.md", "_template.md"]);
+const addressLike = /(?<![\w.@-])((?:[\w-]+\.)+[a-z]{2,})(?![\w-])/gi;
 for (const entry of fs.readdirSync(pluginDir, { recursive: true })) {
   const rel = String(entry).split(path.sep).join("/");
   if (!/\.(md|json)$/.test(rel)) continue;
   fs.readFileSync(path.join(pluginDir, rel), "utf8").split("\n").forEach((line, i) => {
     for (const pattern of refusedText) {
       assert.doesNotMatch(line, pattern, `Plugin directory would likely refuse packages/claude-plugin/${rel}:${i + 1}`);
+    }
+    for (const match of line.matchAll(addressLike)) {
+      const known = knownFileNames.has(match[1]) || (knownPathNames.has(match[1]) && line[match.index - 1] === "/");
+      assert.ok(known, `"${match[1]}" can be read as a new web address in packages/claude-plugin/${rel}:${i + 1}`);
     }
   });
 }
@@ -91,7 +100,7 @@ try {
   assert.match(initSkill, /do not create a second one in `\.claude\/`/, "init must keep a single project memory file");
   assert.match(initSkill, /only if missing\.\*\* Never change one that already exists/, "init must not overwrite workspace files");
   // Without these files, plan, build, fix, and review have nothing to follow when only the plugin is used
-  for (const file of ["coding-style.md", "testing.md", "git-workflow.md", ".claude/plans/_template.md", ".claude/learnings/gotchas.md", ".claude/reviews/"]) {
+  for (const file of ["coding-style", "testing", "git-workflow", ".claude/plans/_template.md", ".claude/learnings/gotchas.md", ".claude/reviews/"]) {
     assert.ok(initSkill.includes(`\`${file}\``), `init skill must create or list ${file}`);
   }
   const gitignore = fs.readFileSync(path.join(tmpDir, ".gitignore"), "utf8");
@@ -126,7 +135,7 @@ try {
   assert.match(reviewSkill, /list every changed file, again in every round/, "review skill must rebuild the file list in every round");
   assert.match(reviewSkill, /Name untracked files one by one/, "review skill must cover untracked files");
   assert.match(reviewSkill, /`Request changes` while any Critical or Major item is `\[OPEN\]`/, "review skill must tie the verdict to open items");
-  assert.match(reviewSkill, /first copy it unchanged to a file named after that target/, "review skill must keep the ledger of another target");
+  assert.match(reviewSkill, /first copy it unchanged to another Markdown file in the same folder, named after that target/, "review skill must keep the ledger of another target");
   assert.match(reviewSkill, /\*\*Self-check before replying:\*\*/, "review skill must check its own coverage before replying");
   assert.match(reviewSkill, /write the whole file again with the Write tool/, "review skill blocks Edit, so it must say how to update the ledger");
 

@@ -20,5 +20,5 @@ This skill never needs another skill to have run first. A missing plan, review, 
    - `.claude/CONTEXT.md`: Did tech stack, scope, or priorities change?
    - `.claude/DOCS.md`: Are there new scripts, environment variables, ADRs, or completed plans to index?
    - `.claude/learnings/gotchas.md`: Were any non-obvious bugs or workarounds discovered?
-3. **Apply minimal, targeted updates** only to files that actually drifted. Do not rewrite untouched sections. If one of these files does not exist, create it from what the code shows; create `gotchas.md` only when there is an entry to record.
+3. **Apply minimal, targeted updates** only to files that actually drifted. Do not rewrite untouched sections. If one of these files does not exist, create it from what the code shows; create the gotchas log only when there is an entry to record.
 4. **Report** which files were created or updated (or confirm everything is already in sync).
