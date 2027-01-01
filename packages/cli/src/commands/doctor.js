@@ -37,9 +37,14 @@ export function runDoctor(options) {
   pass(".claude/ directory exists");
 
   for (const file of CORE_FILES) {
-    const filePath = path.join(claudeDir, file);
+    let filePath = path.join(claudeDir, file);
+    let label = `.claude/${file}`;
+    if (file === "CLAUDE.md" && !fs.existsSync(filePath) && fs.existsSync(path.join(targetRoot, file))) {
+      filePath = path.join(targetRoot, file);
+      label = file;
+    }
     if (!fs.existsSync(filePath)) {
-      fail(`Missing .claude/${file}`);
+      fail(`Missing ${label}`);
       continue;
     }
     const content = fs.readFileSync(filePath, "utf8");
@@ -53,9 +58,9 @@ export function runDoctor(options) {
     } else if (file === "CLAUDE.md") {
       const lines = content.split(/\r?\n/).length;
       if (lines > 150) {
-        warn(`.claude/CLAUDE.md has ${lines} lines (recommended < 150 lines to save tokens)`);
+        warn(`${label} has ${lines} lines (recommended < 150 lines to save tokens)`);
       } else {
-        pass(`.claude/CLAUDE.md (${lines} lines)`);
+        pass(`${label} (${lines} lines)`);
       }
     } else {
       pass(`.claude/${file}`);

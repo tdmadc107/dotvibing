@@ -80,11 +80,13 @@ try {
     const content = fs.readFileSync(skillFile, "utf8");
     assert.match(content, new RegExp(`^---\\r?\\nname:\\s*${skill}\\b`, "m"), `Frontmatter name mismatch for ${skill}`);
   }
-  assert.match(
-    fs.readFileSync(path.join(tmpDir, ".claude/skills/dotinit/SKILL.md"), "utf8"),
-    /Project memory file \(in `\.claude\/`\): Fill/,
-    "init must still fill the project memory file"
-  );
+  const initSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotinit/SKILL.md"), "utf8");
+  assert.match(initSkill, /Project memory file \(where step 1 placed it\): Fill/, "init must still fill the project memory file");
+  assert.match(initSkill, /do not create a second one in `\.claude\/`/, "init must keep a single project memory file");
+  // Without these files, plan, build, fix, and review have nothing to follow when only the plugin is used
+  for (const file of ["coding-style.md", "testing.md", "git-workflow.md", ".claude/plans/_template.md", ".claude/learnings/gotchas.md", ".claude/reviews/"]) {
+    assert.ok(initSkill.includes(`\`${file}\``), `init skill must create or list ${file}`);
+  }
   const gitignore = fs.readFileSync(path.join(tmpDir, ".gitignore"), "utf8");
   assert.ok(gitignore.includes(".claude/settings.local.json"), ".gitignore missing settings.local.json");
   assert.ok(gitignore.includes(".claude/reviews/"), ".gitignore missing .claude/reviews/");
@@ -184,6 +186,22 @@ try {
     execFileSync("node", [cliEntry, "doctor", "--cwd", minSkillsDir], { stdio: "pipe" });
   } finally {
     fs.rmSync(minSkillsDir, { recursive: true, force: true });
+  }
+
+  // Verify an existing root CLAUDE.md stays the only one, and doctor accepts it
+  const rootMdDir = fs.mkdtempSync(path.join(os.tmpdir(), "dotvibing-rootmd-"));
+  try {
+    const original = "# My project\n";
+    fs.writeFileSync(path.join(rootMdDir, "CLAUDE.md"), original, "utf8");
+    for (const args of [["--preset", "standard"], ["--preset", "standard", "--force"]]) {
+      execFileSync("node", [cliEntry, "init", ...args, "--cwd", rootMdDir], { stdio: "pipe" });
+      assert.ok(!fs.existsSync(path.join(rootMdDir, ".claude/CLAUDE.md")), "init must not add a second CLAUDE.md");
+      assert.equal(fs.readFileSync(path.join(rootMdDir, "CLAUDE.md"), "utf8"), original, "init must not change the root CLAUDE.md");
+    }
+    const rootDoctor = execFileSync("node", [cliEntry, "doctor", "--cwd", rootMdDir], { encoding: "utf8" });
+    assert.match(rootDoctor, /\[OK\]\s+CLAUDE\.md \(/, "doctor must accept CLAUDE.md at the project root");
+  } finally {
+    fs.rmSync(rootMdDir, { recursive: true, force: true });
   }
 
   // Negative tests: missing/empty flag values

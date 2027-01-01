@@ -4,8 +4,9 @@ import path from "node:path";
 /**
  * Recursively copies files from `srcDir` into `destDir`.
  * Existing files are preserved unless `force` is true.
+ * Top-level files named in `exclude` are not copied.
  */
-export function copyDirectory(srcDir, destDir, { force = false, baseDir = destDir } = {}) {
+export function copyDirectory(srcDir, destDir, { force = false, baseDir = destDir, exclude = [] } = {}) {
   const result = { created: [], skipped: [], overwritten: [] };
   if (!fs.existsSync(srcDir)) {
     throw new Error(`Template source directory not found: ${srcDir}`);
@@ -14,6 +15,7 @@ export function copyDirectory(srcDir, destDir, { force = false, baseDir = destDi
   fs.mkdirSync(destDir, { recursive: true });
 
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    if (exclude.includes(entry.name)) continue;
     const srcPath = path.join(srcDir, entry.name);
     const destPath = path.join(destDir, entry.name);
 
