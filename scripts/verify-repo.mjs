@@ -83,6 +83,7 @@ try {
   const initSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotinit/SKILL.md"), "utf8");
   assert.match(initSkill, /Project memory file \(where step 1 placed it\): Fill/, "init must still fill the project memory file");
   assert.match(initSkill, /do not create a second one in `\.claude\/`/, "init must keep a single project memory file");
+  assert.match(initSkill, /only if missing\.\*\* Never change one that already exists/, "init must not overwrite workspace files");
   // Without these files, plan, build, fix, and review have nothing to follow when only the plugin is used
   for (const file of ["coding-style.md", "testing.md", "git-workflow.md", ".claude/plans/_template.md", ".claude/learnings/gotchas.md", ".claude/reviews/"]) {
     assert.ok(initSkill.includes(`\`${file}\``), `init skill must create or list ${file}`);
@@ -118,6 +119,9 @@ try {
   assert.match(reviewSkill, /## Coverage \(Round N\)/, "review skill must require a Coverage table");
   assert.match(reviewSkill, /list every changed file, again in every round/, "review skill must rebuild the file list in every round");
   assert.match(reviewSkill, /Name untracked files one by one/, "review skill must cover untracked files");
+  assert.match(reviewSkill, /`Request changes` while any Critical or Major item is `\[OPEN\]`/, "review skill must tie the verdict to open items");
+  assert.match(reviewSkill, /\*\*Self-check before replying:\*\*/, "review skill must check its own coverage before replying");
+  assert.match(reviewSkill, /write the whole file again with the Write tool/, "review skill blocks Edit, so it must say how to update the ledger");
 
   // Verify plan skill includes 5-point Quality Gate & Behavior-Scoped Verifiability Gate
   const planSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotplan/SKILL.md"), "utf8");

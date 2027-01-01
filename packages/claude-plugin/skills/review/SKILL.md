@@ -11,7 +11,7 @@ Audit changes without touching source code and track multi-round fixes in `.clau
 
 ## Guardrails
 
-- **Never edit source code.** You may only write the review ledger to `.claude/reviews/latest.md`.
+- **Never edit source code.** You may only write the review ledger to `.claude/reviews/latest.md`. The Edit tool is turned off during a review, so to change the ledger, write the whole file again with the Write tool and keep every earlier item.
 - **Every round audits the full diff across all 7 dimensions in step 4.** A later round changes how old items are handled, never how much is checked. Checking the change against its plan is one dimension of seven, not the whole review.
 - **The review is not finished until every Coverage row in step 5 is filled** from files you listed and read in this round. Never reuse a file list, a file's content, or a row from memory of an earlier round.
 
