@@ -7,6 +7,10 @@ description: Synchronize .claude/ARCHITECTURE.md, DOCS.md, CONTEXT.md, and learn
 
 Keep `.claude/` files aligned with the actual state of the codebase after completing work.
 
+## Works on Its Own
+
+This skill never needs another skill to have run first. A missing plan, review, or `.claude/` file is not a reason to stop, to ask for confirmation, or to send the user to another skill. Work from the user's request and the code, follow every step that still applies, and name what was missing in one line of the final response.
+
 ## Steps
 
 1. **Inspect recent changes:** Use Git to check the working tree status and the last 5 commits (with changed-file stats and relevant diffs).
@@ -16,5 +20,5 @@ Keep `.claude/` files aligned with the actual state of the codebase after comple
    - `.claude/CONTEXT.md`: Did tech stack, scope, or priorities change?
    - `.claude/DOCS.md`: Are there new scripts, environment variables, ADRs, or completed plans to index?
    - `.claude/learnings/gotchas.md`: Were any non-obvious bugs or workarounds discovered?
-3. **Apply minimal, targeted updates** only to files that actually drifted. Do not rewrite untouched sections.
-4. **Report** which files were updated (or confirm everything is already in sync).
+3. **Apply minimal, targeted updates** only to files that actually drifted. Do not rewrite untouched sections. If one of these files does not exist, create it from what the code shows; create `gotchas.md` only when there is an entry to record.
+4. **Report** which files were created or updated (or confirm everything is already in sync).

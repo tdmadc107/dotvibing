@@ -84,10 +84,12 @@ If your project already has a `CLAUDE.md` at its root, both the CLI and the skil
 | :--- | :--- | :--- | :--- |
 | Scan repo & fill core docs | `/dotvibing:init` | `/dotinit` | Single-layer repo scan; creates missing `rules/`, plan template, and `gotchas.md`, never overwrites them |
 | Write structured plan | `/dotvibing:plan` | `/dotplan` | Locks source edits + 5-Point Plan Quality Gate (Behavior-Scoped Verifiability Gate) |
-| Implement plan or fix review | `/dotvibing:build` | `/dotbuild` | Mode A: `dotbuild review` / PR-MR comments; Mode B: plan + cleanup + Targeted Proof |
+| Build a request, a plan, or review fixes | `/dotvibing:build` | `/dotbuild` | Mode A: `dotbuild review` / PR-MR comments; Mode B: any request, no plan needed; Mode C: plan. All with cleanup + Targeted Proof |
 | Audit local diff or PR/MR | `/dotvibing:review` | `/dotreview` | 7 dimensions in every round (rules, Clean Code Ch. 17, security, ...) with a Coverage table as proof, multi-round Review Ledger (`.claude/reviews/latest.md`) |
 | Sync docs & gotchas | `/dotvibing:sync` | `/dotsync` | Minimal targeted updates |
 | Diagnose & fix bug | `/dotvibing:fix` | `/dotfix` | Checks `gotchas.md` first + regression test |
+
+Each skill works on its own. You can build without a plan, or review a PR that has no plan, no earlier build, and no `.claude/` files. A skill uses those files when they exist and says what was missing when they do not.
 
 ### Multi-Round Review & Fix Loop
 

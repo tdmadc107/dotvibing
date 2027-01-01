@@ -9,6 +9,10 @@ disallowed-tools: Edit, NotebookEdit
 
 Audit changes without touching source code and track multi-round fixes in `.claude/reviews/latest.md`.
 
+## Works on Its Own
+
+This skill never needs another skill to have run first. A missing plan, review, or `.claude/` file is not a reason to stop, to ask for confirmation, or to send the user to another skill. Work from the user's request and the code, follow every step that still applies, and name what was missing in one line of the final response.
+
 ## Guardrails
 
 - **Never edit source code.** You may only write the review ledger to `.claude/reviews/latest.md`. The Edit tool is turned off during a review, so to change the ledger, write the whole file again with the Write tool and keep every earlier item.
@@ -30,7 +34,7 @@ Audit changes without touching source code and track multi-round fixes in `.clau
      - Keep `[VERIFIED]` and `[WONTFIX]` lines unchanged and do not raise the same point again. If a `[VERIFIED]` problem is back in the code, add a new item that names the old ID.
    - Otherwise, start fresh at `Round: 1`.
    - **In both cases, do steps 3–5 in full.** Earlier rounds can have missed whole dimensions, so never limit a round to changed lines, old items, or severe issues.
-3. **Load project standards:** Read `.claude/ARCHITECTURE.md`, `.claude/DESIGN.md`, all rule files in the `rules` folder inside `.claude/`, `.claude/learnings/gotchas.md`, and the plan in `.claude/plans/` that this change implements (if there is one). If a file is missing or still an unfilled template, say so in its Coverage row and in your reply.
+3. **Load project standards:** Read `.claude/ARCHITECTURE.md`, `.claude/DESIGN.md`, all rule files in the `rules` folder inside `.claude/`, `.claude/learnings/gotchas.md`, and the plan in `.claude/plans/` that this change implements (if there is one). If a file is missing or still an unfilled template, say so in its Coverage row and in your reply, and run that check against the conventions visible in the code. Without a plan, judge the business rules by the PR/MR title and description, the code, and its tests. Missing files are not findings and do not change the verdict.
 4. **Audit the full diff across 7 dimensions.** Each bullet and group below becomes a Coverage row in step 5, so check every one of them, not only the ones that look relevant:
    - **Project Rules:** Check the diff against every bullet of every rule file.
    - **Clean Code (Robert C. Martin, Ch. 17 Smells & Heuristics):**

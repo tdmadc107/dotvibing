@@ -79,6 +79,12 @@ try {
     assert.ok(fs.existsSync(skillFile), `Missing local skill ${skill}`);
     const content = fs.readFileSync(skillFile, "utf8");
     assert.match(content, new RegExp(`^---\\r?\\nname:\\s*${skill}\\b`, "m"), `Frontmatter name mismatch for ${skill}`);
+    assert.doesNotMatch(content, /\/dotvibing:/, `sync-assets should rewrite /dotvibing:* references in ${skill}`);
+    // Every skill must work on its own: init starts from nothing, the others must not require a plan, review, or .claude/ file
+    assert.doesNotMatch(content, /\/dot(init|plan|build|review|sync|fix)\b/, `${skill} must not send the user to another skill`);
+    if (skill !== "dotinit") {
+      assert.match(content, /This skill never needs another skill to have run first/, `${skill} must work on its own`);
+    }
   }
   const initSkill = fs.readFileSync(path.join(tmpDir, ".claude/skills/dotinit/SKILL.md"), "utf8");
   assert.match(initSkill, /Project memory file \(where step 1 placed it\): Fill/, "init must still fill the project memory file");
@@ -140,7 +146,9 @@ try {
   assert.match(buildSkill, /Status: Blocked/, "build skill missing Blocked plan check");
   assert.match(buildSkill, /Targeted Behavioral Proof/, "build skill missing targeted verification rule");
   assert.match(buildSkill, /FIXED_BY_BUILD/, "build skill missing FIXED_BY_BUILD handoff");
-  assert.match(buildSkill, /\/dotplan/, "sync-assets should rewrite /dotvibing:plan -> /dotplan in dotbuild");
+  assert.match(buildSkill, /Mode B — Build a Direct Request/, "build skill must build a request that has no plan");
+  assert.match(buildSkill, /Do not ask for a plan or for confirmation/, "build skill must not require a plan");
+  assert.match(buildSkill, /add these scenarios to the matching test file/, "build skill must keep tests when there is no plan");
   assert.match(buildSkill, /debug logs/, "build skill missing pre-finish cleanup check");
 
   // Verify idempotency (second init skips existing files)
